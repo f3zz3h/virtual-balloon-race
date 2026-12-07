@@ -82,8 +82,8 @@ class LVBR_Land {
 	/**
 	 * Whether a position is over the sea (false when it is over land or the grid is missing).
 	 *
-	 * @param float $lat Latitude.
-	 * @param float $lng Longitude.
+	 * @param float|string $lat Latitude (database rows give strings).
+	 * @param float|string $lng Longitude.
 	 * @return bool
 	 */
 	public static function is_sea( $lat, $lng ) {
@@ -115,8 +115,8 @@ class LVBR_Land {
 	/**
 	 * Whether a position is over land (false when the grid is missing).
 	 *
-	 * @param float $lat Latitude.
-	 * @param float $lng Longitude.
+	 * @param float|string $lat Latitude.
+	 * @param float|string $lng Longitude.
 	 * @return bool
 	 */
 	public static function is_land( $lat, $lng ) {
