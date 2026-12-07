@@ -57,7 +57,33 @@ class LVBR_Weather {
 	 * @return string
 	 */
 	private static function transient( $cell ) {
-		return 'lvbr_wind_' . md5( $cell );
+		return 'lvbr_wind_' . md5( $cell . '|' . self::height() );
+	}
+
+	/**
+	 * Wind heights balloons can fly at: setting value => metres above ground.
+	 *
+	 * @return array
+	 */
+	public static function heights() {
+		return array(
+			'10m'  => 10,
+			'80m'  => 80,
+			'120m' => 120,
+			'180m' => 180,
+		);
+	}
+
+	/**
+	 * The wind height in use (Settings), in metres.
+	 *
+	 * @return int
+	 */
+	public static function height() {
+		$heights = self::heights();
+		$setting = (string) LVBR_Settings::get( 'wind_height' );
+
+		return isset( $heights[ $setting ] ) ? $heights[ $setting ] : 10;
 	}
 
 	/**
@@ -111,7 +137,7 @@ class LVBR_Weather {
 	 * Wind for a cell (after prefetch), or null.
 	 *
 	 * @param string $cell Cell key.
-	 * @return array{speed: float, dir: float}|null
+	 * @return array{speed: float, dir: float, gust?: float}|null
 	 */
 	public static function for_cell( $cell ) {
 		if ( ! array_key_exists( $cell, self::$memo ) ) {
@@ -126,7 +152,7 @@ class LVBR_Weather {
 	 *
 	 * @param float $lat Latitude.
 	 * @param float $lng Longitude.
-	 * @return array{speed: float, dir: float}|null
+	 * @return array{speed: float, dir: float, gust?: float}|null
 	 */
 	public static function at( $lat, $lng ) {
 		return self::for_cell( self::cell_key( $lat, $lng ) );
@@ -148,13 +174,20 @@ class LVBR_Weather {
 			$lngs[]            = $lng;
 		}
 
+		$height = self::height();
+		$fields = array( 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m' );
+		if ( 10 !== $height ) {
+			$fields[] = 'wind_speed_' . $height . 'm';
+			$fields[] = 'wind_direction_' . $height . 'm';
+		}
+
 		$endpoint = LVBR_Services::weather_endpoint();
 		$url      = add_query_arg(
 			array_merge(
 				array(
 					'latitude'        => implode( ',', $lats ),
 					'longitude'       => implode( ',', $lngs ),
-					'current'         => 'wind_speed_10m,wind_direction_10m',
+					'current'         => implode( ',', $fields ),
 					'wind_speed_unit' => 'kmh',
 				),
 				$endpoint['args']
@@ -194,10 +227,23 @@ class LVBR_Weather {
 				continue;
 			}
 
+			$speed = 'wind_speed_' . $height . 'm';
+			$dir   = 'wind_direction_' . $height . 'm';
+
+			// Higher winds aren't forecast everywhere: fall back to the 10 m wind.
+			if ( ! isset( $current[ $speed ], $current[ $dir ] ) ) {
+				$speed = 'wind_speed_10m';
+				$dir   = 'wind_direction_10m';
+			}
+
 			$out[ $i ] = array(
-				'speed' => (float) $current['wind_speed_10m'],
-				'dir'   => (float) $current['wind_direction_10m'],
+				'speed' => (float) $current[ $speed ],
+				'dir'   => (float) $current[ $dir ],
 			);
+
+			if ( isset( $current['wind_gusts_10m'] ) ) {
+				$out[ $i ]['gust'] = (float) $current['wind_gusts_10m'];
+			}
 		}
 
 		return $out;

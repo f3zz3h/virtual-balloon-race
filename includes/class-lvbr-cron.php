@@ -271,7 +271,7 @@ class LVBR_Cron {
 	 *     @type float|null $max_km Fixed range override (max).
 	 *     @type string     $source 'scheduled' | 'manual' | 'cli'.
 	 * }
-	 * @return array Summary: advanced, burst, storm_burst, wind_cells, locked.
+	 * @return array Summary: advanced, burst, storm_burst, splashed, wind_cells, locked.
 	 */
 	public static function tick( $hours, $args = array() ) {
 		global $wpdb;
@@ -292,6 +292,7 @@ class LVBR_Cron {
 			'advanced'    => 0,
 			'burst'       => 0,
 			'storm_burst' => 0,
+			'splashed'    => 0,
 			'wind_cells'  => 0,
 			'race_id'     => $race ? (int) $race->id : 0,
 			'hours'       => round( (float) $hours, 3 ),
@@ -367,8 +368,19 @@ class LVBR_Cron {
 			$fixed    = null !== $args['min_km'] && null !== $args['max_km'];
 			$now_sql  = current_time( 'mysql' );
 			$mode     = LVBR_Flight_Modes::for_race( $race );
+			$sea_stop = 'land' === ( isset( $s['sea_landing'] ) ? $s['sea_landing'] : '' ) && LVBR_Land::available();
+			$gusts    = 'gusts' === ( isset( $s['storm_wind'] ) ? $s['storm_wind'] : '' );
 
 			foreach ( $balloons as $b ) {
+				// Splash down: a balloon over the sea has come down there (sponsors and balloons launched at sea fly on).
+				$splash = $sea_stop && empty( $b->sponsor ) && ! LVBR_Land::is_sea(
+					null !== $b->start_lat ? (float) $b->start_lat : $launch['lat'],
+					null !== $b->start_lng ? (float) $b->start_lng : $launch['lng']
+				);
+				if ( $splash && LVBR_Land::is_sea( $b->latitude, $b->longitude ) ) {
+					continue;
+				}
+
 				$wind = $per_balloon ? LVBR_Weather::for_cell( $b->cell ) : null;
 				$wind = $wind ? $wind : $launch_wind;
 
@@ -400,6 +412,18 @@ class LVBR_Cron {
 
 				list( $lat, $lng ) = LVBR_Geo::destination( $b->latitude, $b->longitude, $bearing, $step );
 
+				// Reaching the sea part-way: come down just off the coast.
+				$splashed = false;
+				if ( $splash ) {
+					$sea = LVBR_Land::first_sea( $b->latitude, $b->longitude, $bearing, $step );
+					if ( $sea ) {
+						list( $lat, $lng ) = $sea;
+						$step              = round( min( $step, LVBR_Geo::distance_km( $b->latitude, $b->longitude, $lat, $lng ) ), 2 );
+						$splashed          = true;
+						$summary['splashed']++;
+					}
+				}
+
 				// Straight-line distance from where this balloon started (its own launch point, else the race's).
 				$from_start = LVBR_Geo::distance_km(
 					null !== $b->start_lat ? (float) $b->start_lat : $launch['lat'],
@@ -427,11 +451,14 @@ class LVBR_Cron {
 				}
 
 				// Burst rolls (after moving, so the balloon pops where it ended up).
-				$burst = false;
-				if ( self::helium_is_risky( $b->helium_level ) && self::roll( $p_max ) ) {
+				$burst     = false;
+				$storm_kmh = $gusts && isset( $wind['gust'] ) ? (float) $wind['gust'] : $wind_kmh;
+				if ( $splashed ) {
+					$burst = false; // It came down in one piece.
+				} elseif ( self::helium_is_risky( $b->helium_level ) && self::roll( $p_max ) ) {
 					$burst = true;
 					$summary['burst']++;
-				} elseif ( $wind && $wind_kmh >= (float) $s['storm_kmh'] && ! self::helium_is_eco( $b->helium_level ) && self::roll( $p_storm ) ) {
+				} elseif ( $wind && $storm_kmh >= (float) $s['storm_kmh'] && ! self::helium_is_eco( $b->helium_level ) && self::roll( $p_storm ) ) {
 					$burst = true;
 					$summary['burst']++;
 					$summary['storm_burst']++;

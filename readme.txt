@@ -37,7 +37,7 @@ Supporters buy an entry in your WooCommerce shop, name their balloon, choose its
 * Withdraw or reinstate balloons by hand, mark bursts, advance the race, export a CSV
 * Public names are shown as first name and last initial
 
-The map uses [Leaflet](https://leafletjs.com/) (bundled with the plugin) and OpenStreetMap. Wind comes from [Open-Meteo](https://open-meteo.com/). No API keys are needed; busier or commercial sites can add keys for paid map and weather providers. See **External services** below.
+The map uses [Leaflet](https://leafletjs.com/) (bundled with the plugin) and OpenStreetMap. Wind comes from [Open-Meteo](https://open-meteo.com/). Land and sea come from [Natural Earth](https://www.naturalearthdata.com/) coastlines (public domain), bundled with the plugin. No API keys are needed; busier or commercial sites can add keys for paid map and weather providers. See **External services** below.
 
 == Installation ==
 
@@ -61,7 +61,11 @@ Not easily. Balloon names are shown to everyone, so by default a name with a com
 
 = Where does the wind come from? =
 
-From Open-Meteo's free weather API, for the area each balloon is in, so balloons that spread apart follow different winds. If the wind can't be fetched, balloons follow a default heading.
+From Open-Meteo's free weather API, for the area each balloon is in, so balloons that spread apart follow different winds. You can choose the height of the wind they follow (10 m to 180 m). If the wind can't be fetched, balloons follow a default heading.
+
+= Can balloons end up out at sea? =
+
+By default they keep flying over the sea, and the map shows that they're over it. To stop them at the coast instead, choose **Splash down at the coast** under **Balloon Race → Settings → Race movement** (or on a race's Movement panel). A balloon that splashes down keeps its distance and its place on the leaderboard. The coastline map is part of the plugin and accurate to about 5 km, so nothing is looked up online.
 
 = Can I try it before selling entries? =
 
@@ -99,7 +103,7 @@ Sponsor views and clicks are only counted if the site admin turns it on (**Setti
 
 = Open-Meteo (weather) =
 
-Used to move balloons with the real wind. When a race is flying, your server requests the current wind speed and direction for the areas the balloons are in (rounded latitude and longitude) each time balloons move. No personal data is sent; requests identify only the plugin and its version. With an Open-Meteo API key set, requests go to customer-api.open-meteo.com and include the key.
+Used to move balloons with the real wind. When a race is flying, your server requests the current wind speed, direction and gusts for the areas the balloons are in (rounded latitude and longitude) each time balloons move. No personal data is sent; requests identify only the plugin and its version. With an Open-Meteo API key set, requests go to customer-api.open-meteo.com and include the key.
 Service: [open-meteo.com](https://open-meteo.com/). [Terms of use](https://open-meteo.com/en/terms). The free API is for non-commercial use; for commercial use, get an API key.
 
 = Map tiles: OpenStreetMap, MapTiler, Stadia Maps or a custom provider =
@@ -129,6 +133,9 @@ Used by the "search for a place" box when choosing a launch point (in Settings, 
 == Changelog ==
 
 = 2.1.0 =
+* New: land and sea. The map shows when a balloon is over the sea. Under Settings → Race movement (or a race's Movement) you can choose **Splash down at the coast**: a balloon that reaches the sea comes down just off the coast and stops there, keeping its distance and place, and the map marks it "Splashed down at sea". Land and sea come from a coastline map built into the plugin, so nothing extra is looked up online.
+* New: **Wind height** (Settings): balloons can follow the live wind at 10 m (as before), 80 m, 120 m or 180 m. Higher winds are usually stronger and steadier.
+* New: **Storm wind measure** (Settings → Bursts, or per race): storm bursts can be judged on gusts instead of the steady wind.
 * New: rude balloon names are refused. Names show on the public map and leaderboard, so a name with a blocked word is turned away at add to basket and the buyer is asked to choose another. On by default; under Settings → Balloon names you can turn off the built-in list of common English swear words and slurs, add your own words, and always allow names caught by mistake. The check runs on your site only. Balloons already bought with a blocked word are marked "Name flagged" on the leaderboard screen.
 * Changed: new sites launch from Ashton Court, Bristol by default.
 * Changed: the plugin's REST routes check permissions. The map and leaderboard stay public (close them with the `lvbr_rest_can_read` filter), and sponsor view and click counts are only accepted while counting is turned on.

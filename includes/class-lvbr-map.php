@@ -274,6 +274,9 @@ class LVBR_Map {
 		$last  = $race ? LVBR_Cron::last_summary( $race->id ) : array();
 		$next  = $race && LVBR_Races::FLYING === LVBR_Races::status( $race ) ? LVBR_Cron::next_for_race( $race ) : 0;
 
+		$launch    = LVBR_Races::launch_point( $race );
+		$movement  = $race ? LVBR_Races::movement( $race ) : array();
+		$sea_stops = isset( $movement['sea_landing'] ) && 'land' === $movement['sea_landing'];
 		$balloons  = array();
 		$rank      = 0;
 		$teams     = LVBR_Teams::by_id( $race );
@@ -314,6 +317,8 @@ class LVBR_Map {
 				'logo'       => $logo,
 				'logo_fit'   => $fit,
 				'team'       => isset( $teams[ (int) $row->team_id ] ) ? (int) $row->team_id : null,
+				// "over": over the sea; "down": splashed down there (the race stops balloons at the sea); "": over land.
+				'sea'        => self::sea_status( $row, $launch, $sea_stops ),
 			);
 
 			// Big races: trails for the leaders and the balloons asked for (the viewer's, the selected one); the map loads others on demand.
@@ -324,8 +329,7 @@ class LVBR_Map {
 			$balloons[] = $balloon;
 		}
 
-		$launch = LVBR_Races::launch_point( $race );
-		$flag   = $race ? LVBR_Sponsors::holder( (int) $race->id, 'launch_flag' ) : null;
+		$flag = $race ? LVBR_Sponsors::holder( (int) $race->id, 'launch_flag' ) : null;
 
 		if ( $flag ) {
 			$launch['sponsor'] = array(
@@ -348,6 +352,26 @@ class LVBR_Map {
 			'teams'      => $teams ? LVBR_Teams::standings( $race ) : array(),
 			'scoring'    => $teams ? LVBR_Teams::scoring( $race ) : null,
 		);
+	}
+
+	/**
+	 * Whether a balloon is over the sea, and whether it has come down there.
+	 *
+	 * @param object $row       Balloon row (latitude, longitude, start_lat, start_lng).
+	 * @param array  $launch    The race's launch point.
+	 * @param bool   $sea_stops Whether the race stops balloons that reach the sea.
+	 * @return string "over", "down" or "".
+	 */
+	public static function sea_status( $row, $launch, $sea_stops ) {
+		if ( ! LVBR_Land::is_sea( $row->latitude, $row->longitude ) ) {
+			return '';
+		}
+
+		$start_lat = null !== $row->start_lat ? $row->start_lat : $launch['lat'];
+		$start_lng = null !== $row->start_lng ? $row->start_lng : $launch['lng'];
+
+		// Balloons launched at sea are never stopped by it (see LVBR_Cron::tick()).
+		return $sea_stops && ! LVBR_Land::is_sea( $start_lat, $start_lng ) ? 'down' : 'over';
 	}
 
 	/**
@@ -419,6 +443,9 @@ class LVBR_Map {
 				'status'   => __( 'Status', 'lumaha-virtual-balloon-race' ),
 				'active'   => __( 'Flying', 'lumaha-virtual-balloon-race' ),
 				'burst'    => __( 'Burst', 'lumaha-virtual-balloon-race' ),
+				'overSea'  => __( 'Flying over the sea', 'lumaha-virtual-balloon-race' ),
+				'atSea'    => __( 'Over the sea', 'lumaha-virtual-balloon-race' ),
+				'splashed' => __( 'Splashed down at sea', 'lumaha-virtual-balloon-race' ),
 				'launch'   => __( 'Launch point', 'lumaha-virtual-balloon-race' ),
 				'search'   => __( 'Find a balloon…', 'lumaha-virtual-balloon-race' ),
 				'updated'  => __( 'Last update', 'lumaha-virtual-balloon-race' ),

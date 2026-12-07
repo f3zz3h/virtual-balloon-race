@@ -111,6 +111,9 @@ wp eval-file "$CHECKS" light-map
 stage "Scenario A: each race's own movement settings"
 wp eval-file "$CHECKS" race-movement
 
+stage "Scenario A: land and sea"
+wp eval-file "$CHECKS" land-sea
+
 stage "Scenario A: updates from GitHub releases"
 wp eval-file "$CHECKS" github-updates
 

@@ -1434,6 +1434,63 @@ switch ( $stage ) {
 		$check( LVBR_Settings::interval_seconds() === LVBR_Cron::schedule_seconds(), 'with the races gone, the schedule follows the site setting again' );
 		break;
 
+	// Land and sea: the bundled coastline map, splash down, and the map's sea status.
+	case 'land-sea':
+		global $wpdb;
+
+		$check( LVBR_Land::available(), 'the land/sea grid ships with the plugin' );
+		$check( LVBR_Land::is_land( 51.4447, -2.638 ) && LVBR_Land::is_sea( 51.3, -3.6 ) && LVBR_Land::is_sea( 45, -30 ) && LVBR_Land::is_land( 48.85, 2.35 ), 'Bristol and Paris are land; the Bristol Channel and the Atlantic are sea' );
+
+		$before = get_option( LVBR_Settings::OPTION, array() );
+		$settings( array( 'weather_enabled' => 0, 'interval' => 'off', 'variance_pct' => 0, 'mult_balanced' => 1, 'default_heading' => 270, 'sea_landing' => 'fly' ) );
+
+		$launched = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
+		$splash   = LVBR_Races::save( array( 'name' => 'Smoke Splash Race', 'launch_lat' => 51.4447, 'launch_lng' => -2.638, 'launch_at' => $launched, 'flight_mode' => 'jetstream', 'movement' => array( 'base_kmh' => '100', 'sea_landing' => 'land' ) ) );
+		$fly      = LVBR_Races::save( array( 'name' => 'Smoke Sea Race', 'launch_lat' => 51.4447, 'launch_lng' => -2.638, 'launch_at' => $launched, 'flight_mode' => 'jetstream', 'movement' => array( 'base_kmh' => '10' ) ) );
+		$check( 'land' === LVBR_Races::movement( LVBR_Races::get( $splash ) )['sea_landing'] && 'fly' === LVBR_Races::movement( LVBR_Races::get( $fly ) )['sea_landing'], 'a race can choose splash down while the site keeps flying' );
+
+		$table  = LVBR_Balloons::table();
+		$insert = static function ( $race_id, $name, $lat, $lng, $start_lat, $start_lng ) use ( $wpdb, $table ) {
+			$wpdb->insert( $table, array( 'race_id' => $race_id, 'balloon_name' => $name, 'owner_name' => 'Smoke Person', 'balloon_color' => 'Red', 'helium_level' => 'Balanced', 'latitude' => $lat, 'longitude' => $lng, 'start_lat' => $start_lat, 'start_lng' => $start_lng, 'created_at' => current_time( 'mysql' ) ) );
+			return (int) $wpdb->insert_id;
+		};
+		$row = static function ( $id ) use ( $wpdb, $table ) {
+			return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		};
+
+		// Westwards from Ashton Court at 100 km/h reaches the Severn within about 25 km.
+		$coast   = $insert( $splash, 'Coaster', 51.4447, -2.638, 51.4447, -2.638 );
+		$boat    = $insert( $splash, 'Boat', 51.3, -3.6, 51.3, -3.6 );
+		$summary = LVBR_Cron::tick( 1, array( 'race_id' => $splash ) );
+		$first   = $row( $coast );
+		$check( 1 === (int) $summary['splashed'] && (float) $first->distance_km > 5 && (float) $first->distance_km < 40 && LVBR_Land::is_sea( $first->latitude, $first->longitude ) && ! (int) $first->is_burst, 'a balloon reaching the sea splashes down just off the coast (' . $first->distance_km . ' km)' );
+		$check( abs( (float) $row( $boat )->distance_km - 100 ) < 1, 'a balloon launched at sea flies on' );
+
+		LVBR_Cron::tick( 1, array( 'race_id' => $splash ) );
+		$check( (float) $row( $coast )->distance_km === (float) $first->distance_km && $row( $coast )->latitude === $first->latitude, 'a balloon that splashed down stays where it came down' );
+
+		$payload = LVBR_Map::public_payload( LVBR_Races::get( $splash ) );
+		$status  = wp_list_pluck( $payload['balloons'], 'sea', 'name' );
+		$check( 'down' === $status['Coaster'] && 'over' === $status['Boat'], 'the map shows one balloon splashed down and the one launched at sea over it' );
+		$ranks = wp_list_pluck( $payload['balloons'], 'rank', 'name' );
+		$check( null !== $ranks['Coaster'], 'a balloon that splashed down keeps its place on the leaderboard' );
+
+		// Without splash down, balloons over the sea keep flying and show as over it.
+		$sailor = $insert( $fly, 'Sailor', 51.3, -3.6, 51.4447, -2.638 );
+		LVBR_Cron::tick( 1, array( 'race_id' => $fly ) );
+		$check( abs( (float) $row( $sailor )->distance_km - 10 ) < 1, 'with Keep flying, a balloon over the sea moves on' );
+		$status = wp_list_pluck( LVBR_Map::public_payload( LVBR_Races::get( $fly ) )['balloons'], 'sea', 'name' );
+		$check( 'over' === $status['Sailor'], 'the map shows it over the sea' );
+
+		foreach ( array( $splash, $fly ) as $race_id ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE race_id = %d", $race_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			LVBR_Races::delete( $race_id );
+		}
+		update_option( LVBR_Settings::OPTION, $before );
+		LVBR_Settings::flush_cache();
+		LVBR_Cron::reschedule();
+		break;
+
 	// Big races send the map only the leaders' trails; the rest load on demand.
 	case 'light-map':
 		global $wpdb;
