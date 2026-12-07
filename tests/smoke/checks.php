@@ -1498,6 +1498,57 @@ switch ( $stage ) {
 		LVBR_Races::delete( $other );
 		break;
 
+	// The map embedded on another website (an <iframe> of /balloon-race/embed/<race>/).
+	case 'embed':
+		global $wp_rewrite;
+
+		$race_id = LVBR_Races::save( array( 'name' => 'Smoke Embed', 'launch_lat' => 51.4885, 'launch_lng' => -2.58, 'launch_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) ) );
+		$race    = LVBR_Races::get( $race_id );
+
+		$check( false !== strpos( LVBR_Embed::url( $race ), '?lvbr_embed=' . $race->slug ), 'plain permalinks: the embed address uses ?lvbr_embed=' );
+
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+		flush_rewrite_rules( false );
+		$rules = (array) get_option( 'rewrite_rules' );
+		$check( isset( $rules['^balloon-race/embed/([^/]+)/?$'] ), 'the embed address has a rewrite rule' );
+		$check( home_url( '/balloon-race/embed/' . $race->slug . '/' ) === LVBR_Embed::url( $race ), 'pretty permalinks: the embed address is /balloon-race/embed/<race>/' );
+		$check( false !== strpos( LVBR_Embed::iframe_code( $race ), '<iframe src="' . esc_url( LVBR_Embed::url( $race ) ) . '"' ), 'the embed code is an iframe of that address' );
+
+		$page_method = new ReflectionMethod( 'LVBR_Embed', 'render_page' );
+		$page_method->setAccessible( true );
+		$embed_page = static function ( $for ) use ( $render, $page_method ) {
+			return $render(
+				static function () use ( $page_method, $for ) {
+					$page_method->invoke( new LVBR_Embed(), $for );
+				}
+			);
+		};
+
+		$html = $embed_page( $race );
+		$check( 0 === strpos( $html, '<!DOCTYPE html>' ) && false !== strpos( $html, 'data-lvbr-map' ) && false !== strpos( $html, 'lvbr-map-js' ) && false !== strpos( $html, 'assets/css/embed.css' ), 'the embed page has the map, its script and its styles' );
+		$check( false !== strpos( $html, '<base target="_blank"' ) && false === strpos( $html, 'lvbr-map--no-list' ), 'links open outside the iframe; the list shows by default' );
+
+		$_GET['list'] = 'no';
+		$check( false !== strpos( $embed_page( $race ), 'lvbr-map--no-list' ), '?list=no hides the balloon list' );
+		unset( $_GET['list'] );
+
+		$check( false !== strpos( $embed_page( null ), 'not available' ), 'an unknown race shows a short message' );
+
+		$screen = $render_race_screen( $race );
+		$check( false !== strpos( $screen, 'Copy embed code' ) && false !== strpos( $screen, esc_textarea( LVBR_Embed::iframe_code( $race ) ) ), 'the race screen has the embed code to copy' );
+
+		$off = static function () {
+			return false;
+		};
+		add_filter( 'lvbr_embed_enabled', $off );
+		$check( false === strpos( $render_race_screen( $race ), 'Copy embed code' ), 'embeds can be switched off with a filter' );
+		remove_filter( 'lvbr_embed_enabled', $off );
+
+		$wp_rewrite->set_permalink_structure( '' );
+		flush_rewrite_rules( false );
+		LVBR_Races::delete( $race_id );
+		break;
+
 	// Updates from GitHub releases, with GitHub's API answered by a fake release.
 	case 'github-updates':
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
