@@ -248,9 +248,12 @@ class LVBR_Sponsor_Stats {
 	public function download_csv() {
 		$race_id = isset( $_GET['race'] ) ? absint( $_GET['race'] ) : 0;
 
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'lvbr_sponsor_stats_csv_' . $race_id ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to do that.', 'lumaha-virtual-balloon-race' ) );
 		}
+
+		// Stops the request itself if the nonce is wrong.
+		check_admin_referer( 'lvbr_sponsor_stats_csv_' . $race_id );
 
 		$race = LVBR_Races::get( $race_id );
 

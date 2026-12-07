@@ -118,9 +118,12 @@ class LVBR_Services {
 	 * Turn outside services on from the prompt.
 	 */
 	public static function allow() {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'lvbr_allow_services' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to do that.', 'lumaha-virtual-balloon-race' ) );
 		}
+
+		// Stops the request itself if the nonce is wrong.
+		check_admin_referer( 'lvbr_allow_services' );
 
 		update_option( LVBR_Settings::OPTION, array_merge( (array) get_option( LVBR_Settings::OPTION, array() ), array( 'external_services' => 1 ) ) );
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=' . LVBR_Settings::PAGE ) );
