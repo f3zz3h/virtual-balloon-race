@@ -5,7 +5,7 @@ Tags: fundraising, balloon race, charity, woocommerce, school
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,13 @@ Used by the "search for a place" box when choosing a launch point (in Settings, 
 
 == Changelog ==
 
+= 2.1.0 =
+* New: rude balloon names are refused. Names show on the public map and leaderboard, so a name with a blocked word is turned away at add to basket and the buyer is asked to choose another. On by default; under Settings → Balloon names you can turn off the built-in list of common English swear words and slurs, add your own words, and always allow names caught by mistake. The check runs on your site only. Balloons already bought with a blocked word are marked "Name flagged" on the leaderboard screen.
+* Changed: new sites launch from Ashton Court, Bristol by default.
+* Changed: the plugin's REST routes check permissions. The map and leaderboard stay public (close them with the `lvbr_rest_can_read` filter), and sponsor view and click counts are only accepted while counting is turned on.
+* Changed: race screen input is cleaned as soon as it arrives, and wind requests to Open-Meteo no longer include the site's address.
+* Tested with WordPress 7.2 and PHP 8.6.
+
 = 2.0.0 =
 * Changed: the plugin is now called Lumaha Virtual Balloon Race, and its code, data, hooks, shortcodes, REST routes and WP-CLI commands use the `lvbr` prefix (e.g. `[lvbr_map]`, `/lvbr/v1/`, `wp lvbr`). Existing sites are moved over automatically on the next page load, including shortcodes in pages and widgets.
 * Changed: update these by hand, as they are not moved over automatically: shortcodes in theme files or page builders (`[balloon_…]` → `[lvbr_…]`), custom code using `vbr_` hooks or `/vbr/v1/` routes, `.vbr-` CSS, theme email template overrides, and cron jobs running `wp vbr tick` (now `wp lvbr tick`).
@@ -225,6 +232,9 @@ Used by the "search for a place" box when choosing a launch point (in Settings, 
 * New: race schedules (entries open, launch, end) and per-race sales.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Balloon names with rude words are now refused at add to basket (on by default). Adjust the word lists, or turn the check off, under Balloon Race → Settings → Balloon names.
 
 = 2.0.0 =
 Renamed to Lumaha Virtual Balloon Race with new `lvbr` names. Data, settings and page shortcodes move over automatically. If you use shortcodes in theme files or page builders, custom code, `.vbr-` CSS, email template overrides or a `wp vbr tick` cron job, see the 2.0.0 changelog first.
