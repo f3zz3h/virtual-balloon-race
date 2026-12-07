@@ -26,11 +26,16 @@
 
 	var clipCount = 0;
 	var BODY_PATH = 'M12 1C5.9 1 2 5.9 2 11.6 2 18.2 7.3 23.6 12 25c4.7-1.4 10-6.8 10-13.4C22 5.9 18.1 1 12 1z';
+	// Easter map theme: an egg in the same box, so the string and position stay where they were.
+	var EGG_PATH = 'M12 1C7.4 1 3.4 8.2 3.4 15c0 5.9 3.8 10 8.6 10s8.6-4.1 8.6-10C20.6 8.2 16.6 1 12 1z';
+	// Winter map theme: snow settled on top of the balloon.
+	var SNOW_CAP = 'M4.4 6.6C6.1 3.2 8.8 1.3 12 1.3s5.9 1.9 7.6 5.3c-.9.8-1.8.2-2.7.9-.8.6-1.7-.1-2.6.5-.9.6-1.8-.1-2.6.4-.9.5-1.7-.3-2.6.2-.9.4-1.8-.5-2.7-.1-.8.3-1.6-.2-2-1.6z';
 
 	// A balloon drawn in a 24×36 box. The string ends at the bottom centre, which sits on the balloon's position.
 	// With a logo, the picture fills the balloon body over the balloon colour: cropped to fit,
 	// or shown whole when `fit` is "contain" (very wide or tall pictures).
-	function balloonSvg(hex, burst, logo, fit) {
+	// `look` is the map theme, if any: "easter" draws an egg with a zigzag band, "winter" adds a snow cap.
+	function balloonSvg(hex, burst, logo, fit, look) {
 		var string = '<path d="M12 26.8c-1.8 2.2 1.8 4.4 0 6.6-.6.8-.6 1.6-.2 2.4" fill="none" stroke="#5b6b78" stroke-width="0.9" stroke-linecap="round"/>';
 
 		if (burst) {
@@ -42,20 +47,30 @@
 
 		var fill = safeHex(hex);
 		var edge = shade(fill, -0.35);
+		var body = look === 'easter' ? EGG_PATH : BODY_PATH;
 
 		var picture = '';
+		var trim = '';
 
 		if (logo) {
 			var clipId = 'lvbr-balloon-clip-' + (++clipCount);
-			picture = '<clipPath id="' + clipId + '"><path d="' + BODY_PATH + '"/></clipPath>' +
+			picture = '<clipPath id="' + clipId + '"><path d="' + body + '"/></clipPath>' +
 				'<image href="' + escapeAttr(logo) + '" x="2" y="1" width="20" height="24" preserveAspectRatio="xMidYMid ' + (fit === 'contain' ? 'meet' : 'slice') + '" clip-path="url(#' + clipId + ')"/>';
+		}
+
+		if (look === 'easter' && !logo) {
+			trim = '<path d="M4.3 12.4l2.6 2.2 2.6-2.2 2.5 2.2 2.6-2.2 2.6 2.2 2.5-2.2" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" stroke-opacity=".9"/>' +
+				'<circle cx="8" cy="19" r=".9" fill="#fff" fill-opacity=".85"/><circle cx="12" cy="20.2" r=".9" fill="#fff" fill-opacity=".85"/><circle cx="16" cy="19" r=".9" fill="#fff" fill-opacity=".85"/>';
+		} else if (look === 'winter') {
+			trim = '<path d="' + SNOW_CAP + '" fill="#fff" fill-opacity=".95"/>';
 		}
 
 		return '<svg class="lvbr-balloon__svg" viewBox="0 0 24 36" aria-hidden="true">' +
 			string +
-			'<path d="' + BODY_PATH + '" fill="' + fill + '"/>' +
+			'<path d="' + body + '" fill="' + fill + '"/>' +
 			picture +
-			'<path d="' + BODY_PATH + '" fill="none" stroke="' + edge + '" stroke-width="' + (logo ? 1.4 : 1) + '"/>' +
+			trim +
+			'<path d="' + body + '" fill="none" stroke="' + edge + '" stroke-width="' + (logo ? 1.4 : 1) + '"/>' +
 			'<path d="M10.4 26.8 12 24.6l1.6 2.2z" fill="' + edge + '" stroke="' + edge + '" stroke-width="0.6" stroke-linejoin="round"/>' +
 			'<ellipse cx="7.6" cy="8" rx="2.1" ry="3.6" transform="rotate(25 7.6 8)" fill="#fff" fill-opacity="' + (logo ? '.3' : '.45') + '"/>' +
 			'</svg>';
