@@ -42,6 +42,7 @@ class LVBR_Team_Entries {
 	 * Team select. With several open races, options carry their race so the script can filter them.
 	 *
 	 * @param WC_Product $product Product.
+	 * @return void
 	 */
 	public function output_field( $product ) {
 		if ( ! LVBR_Teams::enabled() ) {
@@ -103,9 +104,9 @@ class LVBR_Team_Entries {
 	/**
 	 * Store the team on the cart item.
 	 *
-	 * @param array $cart_item_data Cart item data.
-	 * @param int   $product_id     Product ID.
-	 * @return array
+	 * @param array<string, mixed> $cart_item_data Cart item data.
+	 * @param int                  $product_id     Product ID.
+	 * @return array<string, mixed>
 	 */
 	public function add_cart_item_data( $cart_item_data, $product_id ) {
 		if ( empty( $cart_item_data['lvbr_balloon_name'] ) || ! LVBR_Teams::enabled() ) {
@@ -124,9 +125,9 @@ class LVBR_Team_Entries {
 	/**
 	 * Show the team on cart lines.
 	 *
-	 * @param array $item_data Rows.
-	 * @param array $cart_item Cart item.
-	 * @return array
+	 * @param array<int, array<string, mixed>> $item_data Rows.
+	 * @param array<string, mixed>             $cart_item Cart item.
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function display_cart_item_data( $item_data, $cart_item ) {
 		$team = ! empty( $cart_item['lvbr_team_id'] ) ? LVBR_Teams::get( (int) $cart_item['lvbr_team_id'] ) : null;
@@ -146,7 +147,8 @@ class LVBR_Team_Entries {
 	 *
 	 * @param WC_Order_Item_Product $item          Order item.
 	 * @param string                $cart_item_key Cart item key.
-	 * @param array                 $values        Cart values.
+	 * @param array<string, mixed>  $values        Cart values.
+	 * @return void
 	 */
 	public function save_order_item_meta( $item, $cart_item_key, $values ) {
 		$team = ! empty( $values['lvbr_team_id'] ) ? LVBR_Teams::get( (int) $values['lvbr_team_id'] ) : null;
@@ -160,9 +162,9 @@ class LVBR_Team_Entries {
 	/**
 	 * Put a new balloon in its team (runs after the race is set).
 	 *
-	 * @param array                 $row  Balloon row.
+	 * @param array<string, mixed>  $row  Balloon row.
 	 * @param WC_Order_Item_Product $item Order item.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function apply_team( $row, $item ) {
 		$team = LVBR_Teams::get( (int) $item->get_meta( '_lvbr_team_id', true ) );

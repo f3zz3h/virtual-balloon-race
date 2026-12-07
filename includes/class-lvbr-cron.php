@@ -34,8 +34,8 @@ class LVBR_Cron {
 	/**
 	 * Custom WP-Cron intervals.
 	 *
-	 * @param array $schedules Schedules.
-	 * @return array
+	 * @param array<string, array{interval: int, display: string}> $schedules Schedules.
+	 * @return array<string, array{interval: int, display: string}>
 	 */
 	public static function add_schedules( $schedules ) {
 		$schedules['lvbr_5min']   = array(
@@ -65,6 +65,8 @@ class LVBR_Cron {
 
 	/**
 	 * Remove every scheduled tick (both schedulers).
+	 *
+	 * @return void
 	 */
 	public static function unschedule() {
 		wp_clear_scheduled_hook( self::HOOK );
@@ -115,6 +117,8 @@ class LVBR_Cron {
 
 	/**
 	 * Schedule ticks at the configured interval (after settings or races change).
+	 *
+	 * @return void
 	 */
 	public static function reschedule() {
 		LVBR_Settings::flush_cache();
@@ -141,6 +145,8 @@ class LVBR_Cron {
 
 	/**
 	 * Repair the schedule if it is missing or out of date (e.g. after an update).
+	 *
+	 * @return void
 	 */
 	public static function ensure_scheduled() {
 		$slug = self::schedule_slug();
@@ -171,6 +177,8 @@ class LVBR_Cron {
 
 	/**
 	 * The scheduled hook's callback (actions don't return values; WP-CLI calls run_scheduled() for the summaries).
+	 *
+	 * @return void
 	 */
 	public static function on_scheduled_hook() {
 		self::run_scheduled();
@@ -201,7 +209,7 @@ class LVBR_Cron {
 	 * Scheduled tick: move each flying race whose own interval is due by the real time since its
 	 * last tick (counted from launch, stopping at the end time, capped at 3× its interval).
 	 *
-	 * @return array Summaries keyed by race ID.
+	 * @return array<int, array<string, mixed>> Summaries keyed by race ID.
 	 */
 	public static function run_scheduled() {
 		$tick    = self::schedule_seconds();
@@ -253,7 +261,7 @@ class LVBR_Cron {
 	 * Last tick summary for a race.
 	 *
 	 * @param int $race_id Race ID.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function last_summary( $race_id ) {
 		$all = get_option( 'lvbr_tick_summaries', array() );
@@ -264,14 +272,14 @@ class LVBR_Cron {
 	/**
 	 * Move every active balloon in one race.
 	 *
-	 * @param float $hours Hours of drift to simulate.
-	 * @param array $args  {
+	 * @param float                $hours Hours of drift to simulate.
+	 * @param array<string, mixed> $args  {
 	 *     @type int        $race_id Race to move (required).
 	 *     @type float|null $min_km Fixed range override (min), ignores speed settings.
 	 *     @type float|null $max_km Fixed range override (max).
 	 *     @type string     $source 'scheduled' | 'manual' | 'cli'.
 	 * }
-	 * @return array Summary: advanced, burst, storm_burst, wind_cells, locked.
+	 * @return array<string, mixed> Summary: advanced, burst, storm_burst, wind_cells, locked.
 	 */
 	public static function tick( $hours, $args = array() ) {
 		global $wpdb;
@@ -490,8 +498,8 @@ class LVBR_Cron {
 	/**
 	 * Speed multiplier for a helium strategy.
 	 *
-	 * @param string $helium   Helium level.
-	 * @param array  $settings Settings.
+	 * @param string               $helium   Helium level.
+	 * @param array<string, mixed> $settings Settings.
 	 * @return float
 	 */
 	private static function helium_multiplier( $helium, $settings ) {
@@ -572,6 +580,8 @@ class LVBR_Cron {
 
 	/**
 	 * Release the tick lock.
+	 *
+	 * @return void
 	 */
 	private static function release_lock() {
 		delete_option( self::LOCK );

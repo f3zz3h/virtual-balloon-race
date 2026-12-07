@@ -209,7 +209,7 @@ class LVBR_Sponsors {
 	 * Headline sponsors fly a large balloon.
 	 *
 	 * @param object $race Race.
-	 * @return array[]
+	 * @return array<int, array<string, mixed>>
 	 */
 	public static function hot_air_payload( $race ) {
 		$launch = LVBR_Races::launch_point( $race );
@@ -314,7 +314,7 @@ class LVBR_Sponsors {
 	/**
 	 * Render [lvbr_sponsors]: the race's sponsor wall, by tier (nothing when there are none).
 	 *
-	 * @param array|string $atts Shortcode attributes (race).
+	 * @param array<string, string>|string $atts Shortcode attributes (race).
 	 * @return string
 	 */
 	public function render_wall( $atts ) {
@@ -393,7 +393,7 @@ class LVBR_Sponsors {
 	 * Clean submitted editor rows. Rows without a name are dropped.
 	 *
 	 * @param mixed $rows Raw rows.
-	 * @return array[] Rows: id, name, url, logo_id, tier, placements.
+	 * @return array<int, array<string, mixed>> Rows: id, name, url, logo_id, tier, placements.
 	 */
 	public static function clean_rows( $rows ) {
 		$clean = array();
@@ -442,8 +442,8 @@ class LVBR_Sponsors {
 	 * Replace a race's sponsors with the submitted rows. A one-per-race placement stays with the sponsor in
 	 * the highest tier that has it (the first in the list, between equal tiers); the others lose it.
 	 *
-	 * @param int     $race_id Race ID.
-	 * @param array[] $rows    Rows from clean_rows().
+	 * @param int                              $race_id Race ID.
+	 * @param array<int, array<string, mixed>> $rows    Rows from clean_rows().
 	 * @return string[] Messages about placements that were taken away.
 	 */
 	public static function save_for_race( $race_id, $rows ) {
@@ -528,6 +528,7 @@ class LVBR_Sponsors {
 	 * Remove a race's sponsors (when the race is deleted). Their logos stay in the Media Library.
 	 *
 	 * @param int $race_id Race ID.
+	 * @return void
 	 */
 	public static function delete_for_race( $race_id ) {
 		global $wpdb;
@@ -539,9 +540,10 @@ class LVBR_Sponsors {
 	/**
 	 * Sponsor editor on the race screen: one card per sponsor, saved with the race.
 	 *
-	 * @param string   $name     Input name prefix, e.g. `lvbr_race[sponsors]`.
-	 * @param object[] $sponsors Rows from for_race().
-	 * @param array    $stats    Views and clicks from LVBR_Sponsor_Stats::for_race().
+	 * @param string                                                    $name     Input name prefix, e.g. `lvbr_race[sponsors]`.
+	 * @param object[]                                                  $sponsors Rows from for_race().
+	 * @param array<int, array<string, array{views: int, clicks: int}>> $stats    Views and clicks from LVBR_Sponsor_Stats::for_race().
+	 * @return void
 	 */
 	public static function render_editor( $name, $sponsors, $stats = array() ) {
 		$tiers      = self::tier_labels();

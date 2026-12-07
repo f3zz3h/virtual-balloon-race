@@ -31,7 +31,7 @@ class LVBR_Map {
 	/**
 	 * Hex colours for balloon colour names.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public static function color_hex() {
 		return apply_filters(
@@ -48,6 +48,8 @@ class LVBR_Map {
 
 	/**
 	 * Register REST routes.
+	 *
+	 * @return void
 	 */
 	public function register_routes() {
 		register_rest_route(
@@ -262,7 +264,7 @@ class LVBR_Map {
 	 *
 	 * @param object|null $race   Race (null → no balloons).
 	 * @param int[]       $trails Big races: balloon IDs whose trails to include besides the leaders'.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function public_payload( $race, $trails = array() ) {
 		global $wpdb;
@@ -352,6 +354,8 @@ class LVBR_Map {
 
 	/**
 	 * Register map assets.
+	 *
+	 * @return void
 	 */
 	public function register_assets() {
 		LVBR_Settings::register_leaflet();
@@ -362,6 +366,8 @@ class LVBR_Map {
 
 	/**
 	 * Register the balloon drawing script shared by the map and the product page.
+	 *
+	 * @return void
 	 */
 	public static function register_balloon_script() {
 		if ( ! wp_script_is( 'lvbr-balloon', 'registered' ) ) {
@@ -372,7 +378,7 @@ class LVBR_Map {
 	/**
 	 * Render [lvbr_map height="520px"].
 	 *
-	 * @param array|string $atts Shortcode attributes.
+	 * @param array<string, string>|string $atts Shortcode attributes.
 	 * @return string
 	 */
 	public function render_shortcode( $atts ) {

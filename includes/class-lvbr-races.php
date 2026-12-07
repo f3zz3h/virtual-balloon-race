@@ -23,7 +23,7 @@ class LVBR_Races {
 	/**
 	 * Per-request cache of rows by ID.
 	 *
-	 * @var array
+	 * @var array<int, object|null>
 	 */
 	private static $cache = array();
 
@@ -33,7 +33,7 @@ class LVBR_Races {
 	/**
 	 * How a race decides its winner.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public static function ranking_labels() {
 		return array(
@@ -66,7 +66,7 @@ class LVBR_Races {
 	 * The movement settings a race changed from the site's (Settings → Race movement and Bursts).
 	 *
 	 * @param object|null $race Race.
-	 * @return array Key => value; settings it didn't change are left out.
+	 * @return array<string, mixed> Key => value; settings it didn't change are left out.
 	 */
 	public static function movement_overrides( $race ) {
 		$saved = $race && ! empty( $race->movement ) ? json_decode( (string) $race->movement, true ) : array();
@@ -78,7 +78,7 @@ class LVBR_Races {
 	 * A race's movement settings: its own where it set them, else the site's.
 	 *
 	 * @param object|null $race Race.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function movement( $race ) {
 		return array_merge( wp_array_slice_assoc( LVBR_Settings::all(), LVBR_Settings::movement_keys() ), self::movement_overrides( $race ) );
@@ -111,7 +111,7 @@ class LVBR_Races {
 	/**
 	 * Stage labels.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public static function status_labels() {
 		return array(
@@ -124,6 +124,8 @@ class LVBR_Races {
 
 	/**
 	 * Forget cached rows (after writes).
+	 *
+	 * @return void
 	 */
 	public static function flush() {
 		self::$cache = array();
@@ -198,7 +200,7 @@ class LVBR_Races {
 	/**
 	 * Race reference for a shortcode: its `race` attribute, else a valid `?race=` on the page, else "current".
 	 *
-	 * @param array|string $atts Raw shortcode attributes.
+	 * @param array<string, string>|string $atts Raw shortcode attributes.
 	 * @return string
 	 */
 	public static function ref_from_shortcode( $atts ) {
@@ -434,8 +436,8 @@ class LVBR_Races {
 	/**
 	 * Create or update a race from clean data.
 	 *
-	 * @param array $data {name, launch_lat, launch_lng, launch_label, sales_open_at, launch_at, end_at} (UTC datetimes).
-	 * @param int   $id   Existing race ID, or 0 to create.
+	 * @param array<string, mixed> $data {name, launch_lat, launch_lng, launch_label, sales_open_at, launch_at, end_at} (UTC datetimes).
+	 * @param int                  $id   Existing race ID, or 0 to create.
 	 * @return int|WP_Error Race ID.
 	 */
 	public static function save( array $data, $id = 0 ) {
@@ -526,6 +528,7 @@ class LVBR_Races {
 	 * Keep not-yet-launched balloons (without a paid custom start) on the race's launch point.
 	 *
 	 * @param int $race_id Race ID.
+	 * @return void
 	 */
 	private static function move_waiting_balloons( $race_id ) {
 		global $wpdb;
@@ -573,6 +576,7 @@ class LVBR_Races {
 	 * @param int    $id     Race ID.
 	 * @param string $column 'launch_at' | 'end_at' | 'last_tick_at'.
 	 * @param int    $ts     Timestamp.
+	 * @return void
 	 */
 	public static function set_time( $id, $column, $ts ) {
 		global $wpdb;
@@ -612,7 +616,7 @@ class LVBR_Races {
 	 * Public race fields.
 	 *
 	 * @param object|null $race Race.
-	 * @return array|null
+	 * @return array<string, mixed>|null
 	 */
 	public static function to_public( $race ) {
 		if ( ! $race ) {

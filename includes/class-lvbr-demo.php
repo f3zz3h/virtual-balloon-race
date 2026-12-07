@@ -30,6 +30,8 @@ class LVBR_Demo {
 
 	/**
 	 * The daily hook's callback (actions don't return values; tests call renew_if_due() for the race ID).
+	 *
+	 * @return void
 	 */
 	public static function on_daily_hook() {
 		self::renew_if_due();
@@ -204,6 +206,8 @@ class LVBR_Demo {
 
 	/**
 	 * Create / remove from Settings.
+	 *
+	 * @return void
 	 */
 	public function handle_post() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -232,6 +236,8 @@ class LVBR_Demo {
 
 	/**
 	 * Demo race panel on the Settings screen.
+	 *
+	 * @return void
 	 */
 	public function render_panel() {
 		$ids      = self::race_ids();

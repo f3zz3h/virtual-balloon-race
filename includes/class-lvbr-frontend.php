@@ -24,6 +24,8 @@ class LVBR_Frontend {
 
 	/**
 	 * Register frontend assets; enqueue on balloon products and leaderboard pages.
+	 *
+	 * @return void
 	 */
 	public function enqueue_frontend_assets() {
 		wp_register_style(
@@ -106,7 +108,7 @@ class LVBR_Frontend {
 	/**
 	 * Render [lvbr_leaderboard].
 	 *
-	 * @param array|string $atts Shortcode attributes.
+	 * @param array<string, string>|string $atts Shortcode attributes.
 	 * @return string
 	 */
 	public function render_leaderboard_shortcode( $atts ) {
@@ -469,7 +471,7 @@ class LVBR_Frontend {
 	 * @param object $race    Race.
 	 * @param string $map_url Map page URL ('' = no links).
 	 * @param int[]  $mine    The viewer's balloon IDs.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function row_context( $race, $map_url, $mine ) {
 		$columns = array(
@@ -500,10 +502,11 @@ class LVBR_Frontend {
 	/**
 	 * One leaderboard row (also used for the server-paged rows of big races).
 	 *
-	 * @param object $balloon Balloon row.
-	 * @param int    $rank    Position in the race.
-	 * @param array  $context From row_context(): teams, map_url, mine_ids, columns, pill.
-	 * @param bool   $hidden  Start hidden (beyond the first page, for the browser to page).
+	 * @param object               $balloon Balloon row.
+	 * @param int                  $rank    Position in the race.
+	 * @param array<string, mixed> $context From row_context(): teams, map_url, mine_ids, columns, pill.
+	 * @param bool                 $hidden  Start hidden (beyond the first page, for the browser to page).
+	 * @return void
 	 */
 	public static function render_row( $balloon, $rank, $context, $hidden = false ) {
 		$owner           = LVBR_Balloons::public_owner_name( $balloon );
@@ -554,6 +557,7 @@ class LVBR_Frontend {
 	 * @param int  $per_page Entries per page (0 = all).
 	 * @param int  $total    Number of rows.
 	 * @param bool $remote   Paged on the server (no "All": that would send the whole race).
+	 * @return void
 	 */
 	private static function render_pager( $per_page, $total, $remote = false ) {
 		?>
@@ -597,7 +601,7 @@ class LVBR_Frontend {
 	/**
 	 * Render [lvbr_races]: links to each race on this page (shown when there are at least `min` races).
 	 *
-	 * @param array|string $atts Shortcode attributes.
+	 * @param array<string, string>|string $atts Shortcode attributes.
 	 * @return string
 	 */
 	public function render_races_shortcode( $atts ) {
@@ -660,6 +664,7 @@ class LVBR_Frontend {
 	 *
 	 * @param string $name  Team name.
 	 * @param string $color Hex colour.
+	 * @return void
 	 */
 	public static function team_badge( $name, $color ) {
 		printf(
@@ -672,7 +677,7 @@ class LVBR_Frontend {
 	/**
 	 * Render [lvbr_teams]: team standings for a race (nothing when the race doesn't use teams).
 	 *
-	 * @param array|string $atts Shortcode attributes.
+	 * @param array<string, string>|string $atts Shortcode attributes.
 	 * @return string
 	 */
 	public function render_teams_shortcode( $atts ) {

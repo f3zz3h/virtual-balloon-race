@@ -94,7 +94,7 @@ class LVBR_Prizes {
 	 *
 	 * @param mixed $rows    Raw rows.
 	 * @param int   $race_id Race ID.
-	 * @return array[] Rows: id, kind, label, description, sponsor_id.
+	 * @return array<int, array<string, mixed>> Rows: id, kind, label, description, sponsor_id.
 	 */
 	public static function clean_rows( $rows, $race_id ) {
 		$clean    = array();
@@ -131,8 +131,9 @@ class LVBR_Prizes {
 	/**
 	 * Replace a race's prizes with the submitted rows.
 	 *
-	 * @param int     $race_id Race ID.
-	 * @param array[] $rows    Rows from clean_rows().
+	 * @param int                              $race_id Race ID.
+	 * @param array<int, array<string, mixed>> $rows    Rows from clean_rows().
+	 * @return void
 	 */
 	public static function save_for_race( $race_id, $rows ) {
 		global $wpdb;
@@ -170,6 +171,7 @@ class LVBR_Prizes {
 	 * Remove a race's prizes (when the race is deleted).
 	 *
 	 * @param int $race_id Race ID.
+	 * @return void
 	 */
 	public static function delete_for_race( $race_id ) {
 		global $wpdb;
@@ -182,7 +184,7 @@ class LVBR_Prizes {
 	 * or nobody yet (draws and other prizes are decided by the organisers).
 	 *
 	 * @param object $race Race.
-	 * @return array[] Per prize: title, description, donor (name or ''), winner (text or '').
+	 * @return array<int, array<string, string>> Per prize: title, description, donor (name or ''), winner (text or '').
 	 */
 	public static function results( $race ) {
 		global $wpdb;
@@ -236,6 +238,7 @@ class LVBR_Prizes {
 	 * "Up for grabs" on the product page: the race's prizes, linked to the tracking page.
 	 *
 	 * @param object $race Race being entered.
+	 * @return void
 	 */
 	public static function render_up_for_grabs( $race ) {
 		$summary = self::summary( (int) $race->id );
@@ -265,7 +268,7 @@ class LVBR_Prizes {
 	/**
 	 * Render [lvbr_prizes]: prize cards for a race (nothing when it has none).
 	 *
-	 * @param array|string $atts Shortcode attributes (race).
+	 * @param array<string, string>|string $atts Shortcode attributes (race).
 	 * @return string
 	 */
 	public function render_shortcode( $atts ) {
@@ -309,6 +312,7 @@ class LVBR_Prizes {
 	 * @param string   $name     Input name prefix, e.g. `lvbr_race[prizes]`.
 	 * @param object[] $prizes   Rows from for_race().
 	 * @param object[] $sponsors The race's saved sponsors.
+	 * @return void
 	 */
 	public static function render_editor( $name, $prizes, $sponsors ) {
 		$kinds = self::kind_labels();
