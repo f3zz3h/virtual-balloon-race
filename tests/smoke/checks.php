@@ -979,7 +979,11 @@ switch ( $stage ) {
 		$check( array( '1st place', '2nd place', 'Random draw', 'Furthest Eco-Glide' ) === array_map( array( 'LVBR_Prizes', 'title' ), $prizes ) && $prizes[0]->sponsor && 'Smoke Pub' === $prizes[0]->sponsor->name, 'prizes are saved in order, with their sponsor' );
 
 		$html = do_shortcode( '[lvbr_prizes race="' . $race . '"]' );
-		$check( 4 === substr_count( $html, '<li class="lvbr-prizes__card' ) && 1 === preg_match( '#Donated by <a data-lvbr-sponsor="\d+" data-lvbr-placement="prize" href="https://pub.example" rel="sponsored noopener" target="_blank">Smoke Pub</a>#', $html ), '[lvbr_prizes] shows the prizes, with a sponsored link to the donor' );
+		$prize_ok = 4 === substr_count( $html, '<li class="lvbr-prizes__card' ) && 1 === preg_match( '#Donated by <a data-lvbr-sponsor="\d+" data-lvbr-placement="prize" href="https://pub.example" rel="sponsored noopener" target="_blank">Smoke Pub</a>#', $html );
+		$check( $prize_ok, '[lvbr_prizes] shows the prizes, with a sponsored link to the donor' );
+		if ( ! $prize_ok ) {
+			echo 'Prize HTML: ', preg_replace( '/\s+/', ' ', $html ), "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
+		}
 		$check( '' === do_shortcode( '[lvbr_prizes race="' . $other . '"]' ), '[lvbr_prizes] shows nothing for a race without prizes' );
 		$check( 0 === strpos( LVBR_Prizes::summary( $race ), '1st place: Sunday lunch for four · 2nd place: Two match tickets' ), 'the "Up for grabs" summary lists the prizes' );
 
