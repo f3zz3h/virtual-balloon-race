@@ -36,8 +36,8 @@ class LVBR_Race_Emails {
 	/**
 	 * Add the two emails to WooCommerce → Settings → Emails.
 	 *
-	 * @param array $emails Email classes.
-	 * @return array
+	 * @param array<string, WC_Email> $emails Email classes.
+	 * @return array<string, WC_Email>
 	 */
 	public function register_emails( $emails ) {
 		require_once LVBR_PLUGIN_DIR . 'includes/emails/class-lvbr-email-race.php';
@@ -52,6 +52,8 @@ class LVBR_Race_Emails {
 
 	/**
 	 * Check hourly even when automatic movement updates are off (races still launch and finish by the clock).
+	 *
+	 * @return void
 	 */
 	public static function ensure_scheduled() {
 		if ( ! wp_next_scheduled( self::CHECK_HOOK ) ) {
@@ -61,6 +63,8 @@ class LVBR_Race_Emails {
 
 	/**
 	 * Stop the hourly check (plugin deactivated).
+	 *
+	 * @return void
 	 */
 	public static function unschedule() {
 		wp_clear_scheduled_hook( self::CHECK_HOOK );
@@ -71,6 +75,8 @@ class LVBR_Race_Emails {
 	 *
 	 * A race's `launch_email_sent_at` / `results_email_sent_at` is set when its emails are queued, so each
 	 * goes out once. A race that finishes before its launch email went out gets only the results email.
+	 *
+	 * @return void
 	 */
 	public static function check() {
 		foreach ( LVBR_Races::all() as $race ) {
@@ -141,6 +147,7 @@ class LVBR_Race_Emails {
 	 * @param int    $race_id Race ID.
 	 * @param string $type    launched or results.
 	 * @param string $email   Entrant's email address.
+	 * @return void
 	 */
 	public static function send( $race_id, $type, $email ) {
 		$race = LVBR_Races::get( (int) $race_id );
@@ -168,7 +175,7 @@ class LVBR_Race_Emails {
 	 *
 	 * @param object $race  Race.
 	 * @param string $email Entrant's email address.
-	 * @return array[]
+	 * @return array<int, array<string, mixed>>
 	 */
 	public static function balloons_for( $race, $email ) {
 		global $wpdb;
@@ -241,6 +248,8 @@ class LVBR_Race_Emails {
 
 	/**
 	 * 1.8.0: races that have already launched or finished count as emailed, so upgrading sends nothing old.
+	 *
+	 * @return void
 	 */
 	public static function mark_past_races_sent() {
 		global $wpdb;

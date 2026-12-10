@@ -62,6 +62,8 @@ class LVBR_WooCommerce {
 
 	/**
 	 * Output balloon customisation fields on the single product page.
+	 *
+	 * @return void
 	 */
 	public function output_product_fields() {
 		global $product;
@@ -187,10 +189,10 @@ class LVBR_WooCommerce {
 	/**
 	 * Persist custom balloon fields on the cart item.
 	 *
-	 * @param array $cart_item_data Existing cart item data.
-	 * @param int   $product_id     Product ID.
-	 * @param int   $variation_id   Variation ID.
-	 * @return array
+	 * @param array<string, mixed> $cart_item_data Existing cart item data.
+	 * @param int                  $product_id     Product ID.
+	 * @param int                  $variation_id   Variation ID.
+	 * @return array<string, mixed>
 	 */
 	public function add_cart_item_data( $cart_item_data, $product_id, $variation_id ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		if ( ! self::is_balloon_product( $product_id ) ) {
@@ -225,8 +227,8 @@ class LVBR_WooCommerce {
 	/**
 	 * After adding a balloon: name it and offer to design another.
 	 *
-	 * @param string $message  Message HTML.
-	 * @param array  $products Product ID => quantity.
+	 * @param string                $message  Message HTML.
+	 * @param array<int, int|float> $products Product ID => quantity.
 	 * @return string
 	 */
 	public function added_message( $message, $products ) {
@@ -256,9 +258,9 @@ class LVBR_WooCommerce {
 	/**
 	 * Show balloon details in cart and checkout review.
 	 *
-	 * @param array $item_data Cart item display data.
-	 * @param array $cart_item Cart item.
-	 * @return array
+	 * @param array<int, array<string, mixed>> $item_data Cart item display data.
+	 * @param array<string, mixed>             $cart_item Cart item.
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function display_cart_item_data( $item_data, $cart_item ) {
 		$map = array(
@@ -291,8 +293,9 @@ class LVBR_WooCommerce {
 	 *
 	 * @param WC_Order_Item_Product $item          Order item.
 	 * @param string                $cart_item_key Cart item key.
-	 * @param array                 $values        Cart item values.
+	 * @param array<string, mixed>  $values        Cart item values.
 	 * @param WC_Order              $order         Order object.
+	 * @return void
 	 */
 	public function save_order_item_meta( $item, $cart_item_key, $values, $order ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		if ( ! empty( $values['lvbr_balloon_name'] ) ) {
@@ -314,6 +317,7 @@ class LVBR_WooCommerce {
 	 * Duplicate inserts are prevented via hidden order-item meta `_lvbr_balloon_id`.
 	 *
 	 * @param int $order_id Order ID.
+	 * @return void
 	 */
 	public function create_balloons_from_order( $order_id ) {
 		$order_id = intval( $order_id );

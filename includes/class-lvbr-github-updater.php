@@ -35,6 +35,8 @@ class LVBR_GitHub_Updater {
 
 	/**
 	 * Dashboard → Updates → "Check again" asks GitHub again too, instead of using the cached release.
+	 *
+	 * @return void
 	 */
 	public static function forget_on_check_again() {
 		if ( isset( $_GET['force-check'] ) && current_user_can( 'update_plugins' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WordPress's own link, no change of state.
@@ -100,6 +102,8 @@ class LVBR_GitHub_Updater {
 
 	/**
 	 * Forget the cached release (after an update, so the next check is fresh).
+	 *
+	 * @return void
 	 */
 	public static function forget() {
 		delete_site_transient( self::CACHE );
@@ -109,10 +113,10 @@ class LVBR_GitHub_Updater {
 	 * Answer WordPress's update check for this plugin (`update_plugins_{hostname}` for the `Update URI` host).
 	 * WordPress compares the version itself and only offers it if it's newer.
 	 *
-	 * @param array|false $update      Update data so far.
-	 * @param array       $plugin_data Plugin header data.
-	 * @param string      $plugin_file Plugin file, relative to the plugins folder.
-	 * @return array|false
+	 * @param array<string, mixed>|false $update      Update data so far.
+	 * @param array<string, string>      $plugin_data Plugin header data.
+	 * @param string                     $plugin_file Plugin file, relative to the plugins folder.
+	 * @return array<string, mixed>|false
 	 */
 	public function check( $update, $plugin_data, $plugin_file ) {
 		if ( plugin_basename( LVBR_PLUGIN_FILE ) !== $plugin_file ) {
@@ -138,10 +142,10 @@ class LVBR_GitHub_Updater {
 	/**
 	 * "View details" for the update: version, release date and the release notes.
 	 *
-	 * @param false|object|array $result Result so far.
-	 * @param string             $action plugins_api action.
-	 * @param object             $args   Request arguments.
-	 * @return false|object|array
+	 * @param false|object|array<string, mixed> $result Result so far.
+	 * @param string                            $action plugins_api action.
+	 * @param object                            $args   Request arguments.
+	 * @return false|object|array<string, mixed>
 	 */
 	public function details( $result, $action, $args ) {
 		if ( 'plugin_information' !== $action || ! isset( $args->slug ) || self::SLUG !== $args->slug ) {
@@ -172,10 +176,10 @@ class LVBR_GitHub_Updater {
 	 * Install the update into the plugin's existing folder: the zip's folder is always
 	 * `virtual-balloon-race/`, but a site may have it in a folder with another name.
 	 *
-	 * @param string|WP_Error $source        Unpacked folder.
-	 * @param string          $remote_source Folder it was unpacked into.
-	 * @param WP_Upgrader     $upgrader      Upgrader.
-	 * @param array           $hook_extra    Details of the upgrade.
+	 * @param string|WP_Error      $source        Unpacked folder.
+	 * @param string               $remote_source Folder it was unpacked into.
+	 * @param WP_Upgrader          $upgrader      Upgrader.
+	 * @param array<string, mixed> $hook_extra    Details of the upgrade.
 	 * @return string|WP_Error
 	 */
 	public function keep_folder_name( $source, $remote_source, $upgrader, $hook_extra = array() ) {

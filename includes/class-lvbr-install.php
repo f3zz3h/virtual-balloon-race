@@ -14,6 +14,8 @@ class LVBR_Install {
 
 	/**
 	 * Register hooks that must run on every request.
+	 *
+	 * @return void
 	 */
 	public static function init() {
 		add_action( 'plugins_loaded', array( __CLASS__, 'maybe_upgrade' ), 5 );
@@ -26,6 +28,7 @@ class LVBR_Install {
 	 * Activation hook. On a network activation, install on every site.
 	 *
 	 * @param bool $network_wide Whether this is a network activation.
+	 * @return void
 	 */
 	public static function activate( $network_wide = false ) {
 		if ( is_multisite() && $network_wide ) {
@@ -42,6 +45,8 @@ class LVBR_Install {
 
 	/**
 	 * Run the schema update when the stored DB version is older.
+	 *
+	 * @return void
 	 */
 	public static function maybe_upgrade() {
 		self::migrate_from_vbr();
@@ -55,6 +60,7 @@ class LVBR_Install {
 	 * New site on a network where the plugin is network-active.
 	 *
 	 * @param WP_Site $site New site.
+	 * @return void
 	 */
 	public static function install_new_site( $site ) {
 		if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
@@ -90,6 +96,8 @@ class LVBR_Install {
 
 	/**
 	 * Create or update the table for the current site.
+	 *
+	 * @return void
 	 */
 	public static function install() {
 		global $wpdb;
@@ -281,6 +289,8 @@ class LVBR_Install {
 	 * Move a site from the plugin's old "vbr" names to "lvbr" (version 2.0.0): tables, options,
 	 * meta keys, the entry product type, shortcodes in content and scheduled jobs. Runs once, only
 	 * where the old names are in use and the new ones aren't yet.
+	 *
+	 * @return void
 	 */
 	public static function migrate_from_vbr() {
 		global $wpdb;
@@ -382,6 +392,7 @@ class LVBR_Install {
 	 * Queue tasks for run_pending().
 	 *
 	 * @param string[] $tasks Task keys.
+	 * @return void
 	 */
 	public static function add_pending( $tasks ) {
 		$pending = (array) get_option( 'lvbr_pending_setup', array() );
@@ -390,6 +401,8 @@ class LVBR_Install {
 
 	/**
 	 * Run queued setup tasks once WordPress and WooCommerce are fully loaded.
+	 *
+	 * @return void
 	 */
 	public static function run_pending() {
 		$pending = (array) get_option( 'lvbr_pending_setup', array() );
@@ -445,6 +458,8 @@ class LVBR_Install {
 
 	/**
 	 * 1.2.0: put balloons that predate races into an auto-created first race.
+	 *
+	 * @return void
 	 */
 	private static function migrate_to_races() {
 		global $wpdb;
@@ -497,6 +512,8 @@ class LVBR_Install {
 
 	/**
 	 * Place balloons without coordinates at their start point (or the launch point).
+	 *
+	 * @return void
 	 */
 	private static function seed_positions() {
 		global $wpdb;

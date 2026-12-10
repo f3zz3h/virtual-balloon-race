@@ -108,6 +108,8 @@ final class LVBR_Plugin {
 
 	/**
 	 * Initialise components once WordPress (and optionally WooCommerce) is ready.
+	 *
+	 * @return void
 	 */
 	public function init() {
 		// Translations load on their own (WordPress 4.6+), from wp-content/languages/plugins.
@@ -159,6 +161,8 @@ final class LVBR_Plugin {
 
 	/**
 	 * Admin notice when WooCommerce is missing.
+	 *
+	 * @return void
 	 */
 	public function woocommerce_missing_notice() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;

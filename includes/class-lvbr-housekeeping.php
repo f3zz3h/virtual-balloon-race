@@ -30,6 +30,8 @@ class LVBR_Housekeeping {
 
 	/**
 	 * Run the clean-up once a day.
+	 *
+	 * @return void
 	 */
 	public static function ensure_scheduled() {
 		if ( ! wp_next_scheduled( self::HOOK ) ) {
@@ -39,6 +41,8 @@ class LVBR_Housekeeping {
 
 	/**
 	 * Stop the daily clean-up (plugin deactivated).
+	 *
+	 * @return void
 	 */
 	public static function unschedule() {
 		wp_clear_scheduled_hook( self::HOOK );
@@ -46,6 +50,8 @@ class LVBR_Housekeeping {
 
 	/**
 	 * The daily hook's callback.
+	 *
+	 * @return void
 	 */
 	public static function run_daily() {
 		self::delete_abandoned_logos();
@@ -91,6 +97,8 @@ class LVBR_Housekeeping {
 	/**
 	 * A basket entry whose logo upload has been cleaned up can't be bought as it was:
 	 * remove it and ask the buyer to add the balloon again (so they aren't charged for a missing logo).
+	 *
+	 * @return void
 	 */
 	public function check_cart_logos() {
 		/** @var WC_Cart|null $cart Not set outside the shop front end. */

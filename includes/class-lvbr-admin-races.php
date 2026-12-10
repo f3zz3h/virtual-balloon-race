@@ -26,7 +26,7 @@ class LVBR_Admin_Races {
 	/**
 	 * Admin URL for this page.
 	 *
-	 * @param array $args Extra query args.
+	 * @param array<string, mixed> $args Extra query args.
 	 * @return string
 	 */
 	public static function url( $args = array() ) {
@@ -35,6 +35,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Add the Races submenu.
+	 *
+	 * @return void
 	 */
 	public function register_menu() {
 		add_submenu_page(
@@ -51,6 +53,7 @@ class LVBR_Admin_Races {
 	 * Admin CSS everywhere on this page; launch picker on the form.
 	 *
 	 * @param string $hook Admin hook.
+	 * @return void
 	 */
 	public function enqueue_assets( $hook ) {
 		if ( false === strpos( (string) $hook, self::PAGE ) ) {
@@ -72,6 +75,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Save / delete / launch now / finish now.
+	 *
+	 * @return void
 	 */
 	public function handle_actions() {
 		if ( empty( $_REQUEST['page'] ) || self::PAGE !== sanitize_key( wp_unslash( $_REQUEST['page'] ) ) || empty( $_REQUEST['lvbr_race_action'] ) || ! current_user_can( 'manage_options' ) ) {
@@ -122,8 +127,9 @@ class LVBR_Admin_Races {
 	/**
 	 * Redirect back with a notice key (or an error message).
 	 *
-	 * @param array  $args   Query args.
-	 * @param string $notice Notice key or message.
+	 * @param array<string, mixed> $args   Query args.
+	 * @param string               $notice Notice key or message.
+	 * @return void
 	 */
 	private function redirect( $args, $notice ) {
 		wp_safe_redirect( self::url( array_merge( $args, array( 'lvbr_notice' => rawurlencode( $notice ) ) ) ) );
@@ -133,7 +139,8 @@ class LVBR_Admin_Races {
 	/**
 	 * Movement settings this race can change: blank uses the site setting, shown as the placeholder.
 	 *
-	 * @param array $movement The race's own values (key => value).
+	 * @param array<string, mixed> $movement The race's own values (key => value).
+	 * @return void
 	 */
 	private static function render_movement_panel( $movement ) {
 		$fields = LVBR_Settings::fields();
@@ -184,6 +191,7 @@ class LVBR_Admin_Races {
 	 * Save the add/edit form.
 	 *
 	 * @param int $id Race ID (0 = new).
+	 * @return void
 	 */
 	private function save( $id ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in handle_actions().
@@ -254,7 +262,7 @@ class LVBR_Admin_Races {
 	 * not listed here is dropped, so nothing raw is used or stored after this point.
 	 *
 	 * @param mixed $raw $_POST['lvbr_race'], unslashed and passed through sanitize_text_field().
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private static function sanitize_form( $raw ) {
 		$raw  = is_array( $raw ) ? $raw : array();
@@ -315,6 +323,7 @@ class LVBR_Admin_Races {
 	 * Start a race immediately (closes entries).
 	 *
 	 * @param int $id Race ID.
+	 * @return void
 	 */
 	private function launch_now( $id ) {
 		global $wpdb;
@@ -349,6 +358,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Render list or form.
+	 *
+	 * @return void
 	 */
 	public function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -371,6 +382,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Notices after actions.
+	 *
+	 * @return void
 	 */
 	private function render_notice() {
 		if ( empty( $_GET['lvbr_notice'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -396,6 +409,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Race list.
+	 *
+	 * @return void
 	 */
 	private function render_list() {
 		$races = LVBR_Races::all();
@@ -450,6 +465,7 @@ class LVBR_Admin_Races {
 	 * Stage badge.
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	public static function status_pill( $race ) {
 		printf(
@@ -463,6 +479,7 @@ class LVBR_Admin_Races {
 	 * Compact race summary with quick actions (also used on the leaderboard page).
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	public static function render_race_summary( $race ) {
 		$status = LVBR_Races::status( $race );
@@ -519,6 +536,7 @@ class LVBR_Admin_Races {
 	 * Teams and team scoring for a race (only while teams are switched on).
 	 *
 	 * @param object|null $race Race being edited, or null for a new race.
+	 * @return void
 	 */
 	private function render_teams_panel( $race ) {
 		if ( ! LVBR_Teams::enabled() ) {
@@ -575,6 +593,7 @@ class LVBR_Admin_Races {
 	 * Entry products that sell this race, with a button to create one.
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	private static function render_products( $race ) {
 		if ( ! LVBR_Product_Type::available() ) {
@@ -633,6 +652,7 @@ class LVBR_Admin_Races {
 	 * Add / edit form.
 	 *
 	 * @param object|null $race Race being edited.
+	 * @return void
 	 */
 	private function render_form( $race ) {
 		$id       = $race ? (int) $race->id : 0;

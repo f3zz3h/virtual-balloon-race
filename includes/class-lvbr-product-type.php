@@ -57,8 +57,8 @@ class LVBR_Product_Type {
 	/**
 	 * Product type dropdown entry.
 	 *
-	 * @param array $types Types.
-	 * @return array
+	 * @param array<string, string> $types Types.
+	 * @return array<string, string>
 	 */
 	public function add_type( $types ) {
 		$types[ self::TYPE ] = __( 'Balloon race entry', 'lumaha-virtual-balloon-race' );
@@ -68,8 +68,8 @@ class LVBR_Product_Type {
 	/**
 	 * Entries are always virtual and never downloadable: hide both boxes.
 	 *
-	 * @param array $options Product type options.
-	 * @return array
+	 * @param array<string, array<string, mixed>> $options Product type options.
+	 * @return array<string, array<string, mixed>>
 	 */
 	public function hide_type_options( $options ) {
 		foreach ( array( 'virtual', 'downloadable' ) as $key ) {
@@ -83,8 +83,8 @@ class LVBR_Product_Type {
 	/**
 	 * Add the Balloon race tab; entries need no shipping or linked-product upsells by type.
 	 *
-	 * @param array $tabs Tabs.
-	 * @return array
+	 * @param array<string, array<string, mixed>> $tabs Tabs.
+	 * @return array<string, array<string, mixed>>
 	 */
 	public function data_tabs( $tabs ) {
 		if ( isset( $tabs['shipping'] ) ) {
@@ -108,6 +108,8 @@ class LVBR_Product_Type {
 
 	/**
 	 * Balloon race tab contents; other classes add fields through `lvbr_product_data_panel`.
+	 *
+	 * @return void
 	 */
 	public function data_panel() {
 		echo '<div id="lvbr_balloon_race_data" class="panel woocommerce_options_panel hidden">';
@@ -117,6 +119,8 @@ class LVBR_Product_Type {
 
 	/**
 	 * Show the price and stock fields that WooCommerce only shows for simple products.
+	 *
+	 * @return void
 	 */
 	public function admin_script() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -148,6 +152,8 @@ class LVBR_Product_Type {
 
 	/**
 	 * 1.3.0: turn simple products marked with the old tick box or tag into balloon entries.
+	 *
+	 * @return void
 	 */
 	public static function migrate_legacy_products() {
 		$ids = get_posts(
@@ -203,6 +209,8 @@ class LVBR_Product_Type {
 
 	/**
 	 * Tell admins which old balloon products weren't converted.
+	 *
+	 * @return void
 	 */
 	public function unconverted_notice() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;

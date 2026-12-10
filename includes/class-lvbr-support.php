@@ -66,6 +66,8 @@ class LVBR_Support {
 
 	/**
 	 * A short, unobtrusive note at the foot of Settings (only when there's a donation page).
+	 *
+	 * @return void
 	 */
 	public function render_settings_note() {
 		$url = self::donate_url();

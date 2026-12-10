@@ -9,6 +9,18 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Stores all race settings in one `lvbr_settings` option.
+ *
+ * @phpstan-type SettingField array{
+ *     section: string,
+ *     type: string,
+ *     default: mixed,
+ *     label: string,
+ *     help?: string,
+ *     options?: array<int|string, string>,
+ *     min?: int|float,
+ *     max?: int|float,
+ *     step?: int|float
+ * }
  */
 class LVBR_Settings {
 
@@ -18,7 +30,7 @@ class LVBR_Settings {
 	/**
 	 * Cached merged settings for this request.
 	 *
-	 * @var array|null
+	 * @var array<string, mixed>|null
 	 */
 	private static $cache = null;
 
@@ -36,7 +48,7 @@ class LVBR_Settings {
 	/**
 	 * Auto-update interval choices: schedule slug => seconds (0 = off).
 	 *
-	 * @return array
+	 * @return array<string, int>
 	 */
 	public static function intervals() {
 		return array(
@@ -52,7 +64,7 @@ class LVBR_Settings {
 	/**
 	 * Labels for interval choices.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public static function interval_labels() {
 		return array(
@@ -68,7 +80,7 @@ class LVBR_Settings {
 	/**
 	 * Field definitions: drive rendering, defaults and sanitisation.
 	 *
-	 * @return array
+	 * @return array<string, SettingField>
 	 */
 	public static function fields() {
 		$currency = function_exists( 'get_woocommerce_currency_symbol' ) ? html_entity_decode( get_woocommerce_currency_symbol() ) : '£';
@@ -142,7 +154,7 @@ class LVBR_Settings {
 	/**
 	 * Settings sections.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	private static function sections() {
 		return array(
@@ -161,7 +173,7 @@ class LVBR_Settings {
 	/**
 	 * Default values.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function defaults() {
 		return wp_list_pluck( self::fields(), 'default' );
@@ -170,7 +182,7 @@ class LVBR_Settings {
 	/**
 	 * All settings merged with defaults.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function all() {
 		if ( null === self::$cache ) {
@@ -226,7 +238,7 @@ class LVBR_Settings {
 	 * Clean a race's movement overrides: blank or invalid values are dropped (they use the site setting).
 	 *
 	 * @param mixed $input Key => value.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function clean_movement( $input ) {
 		$input  = is_array( $input ) ? $input : array();
@@ -256,6 +268,8 @@ class LVBR_Settings {
 
 	/**
 	 * Forget cached settings after save.
+	 *
+	 * @return void
 	 */
 	public static function flush_cache() {
 		self::$cache = null;
@@ -263,6 +277,8 @@ class LVBR_Settings {
 
 	/**
 	 * Add Settings submenu under Balloon Race.
+	 *
+	 * @return void
 	 */
 	public function register_menu() {
 		add_submenu_page(
@@ -277,6 +293,8 @@ class LVBR_Settings {
 
 	/**
 	 * Register the option with the Settings API.
+	 *
+	 * @return void
 	 */
 	public function register_settings() {
 		register_setting(
@@ -294,7 +312,7 @@ class LVBR_Settings {
 	 * Sanitise and clamp submitted settings.
 	 *
 	 * @param mixed $input Raw input.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function sanitize( $input ) {
 		$input  = is_array( $input ) ? $input : array();
@@ -365,6 +383,8 @@ class LVBR_Settings {
 
 	/**
 	 * Register Leaflet (shared by admin and frontend maps).
+	 *
+	 * @return void
 	 */
 	public static function register_leaflet() {
 		if ( wp_style_is( 'lvbr-leaflet', 'registered' ) ) {
@@ -384,6 +404,7 @@ class LVBR_Settings {
 	 * Enqueue settings page assets.
 	 *
 	 * @param string $hook Current admin hook.
+	 * @return void
 	 */
 	public function enqueue_assets( $hook ) {
 		if ( false === strpos( (string) $hook, self::PAGE ) ) {
@@ -410,6 +431,8 @@ class LVBR_Settings {
 
 	/**
 	 * Render the settings page.
+	 *
+	 * @return void
 	 */
 	public function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -469,6 +492,8 @@ class LVBR_Settings {
 
 	/**
 	 * Show when the next scheduled update runs.
+	 *
+	 * @return void
 	 */
 	private function render_schedule_status() {
 		$interval = self::interval_seconds();
@@ -497,8 +522,9 @@ class LVBR_Settings {
 	 * Render one field row.
 	 *
 	 * @param string $key   Setting key.
-	 * @param array  $field Field definition.
+	 * @param SettingField $field Field definition.
 	 * @param mixed  $value Current value.
+	 * @return void
 	 */
 	private function render_field( $key, $field, $value ) {
 		$id   = 'lvbr_' . $key;

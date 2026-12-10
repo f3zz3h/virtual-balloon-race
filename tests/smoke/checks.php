@@ -979,7 +979,9 @@ switch ( $stage ) {
 		$check( array( '1st place', '2nd place', 'Random draw', 'Furthest Eco-Glide' ) === array_map( array( 'LVBR_Prizes', 'title' ), $prizes ) && $prizes[0]->sponsor && 'Smoke Pub' === $prizes[0]->sponsor->name, 'prizes are saved in order, with their sponsor' );
 
 		$html = do_shortcode( '[lvbr_prizes race="' . $race . '"]' );
-		$check( 4 === substr_count( $html, '<li class="lvbr-prizes__card' ) && 1 === preg_match( '#Donated by <a data-lvbr-sponsor="\d+" data-lvbr-placement="prize" href="https://pub.example" rel="sponsored noopener" target="_blank">Smoke Pub</a>#', $html ), '[lvbr_prizes] shows the prizes, with a sponsored link to the donor' );
+		// The link goes through wp_kses_post(), which puts attributes in its own order (WordPress 7.2 sorts them), so check each one.
+		$donor = preg_match( '#Donated by <a ([^>]*)>Smoke Pub</a>#', $html, $donor_link ) ? ' ' . $donor_link[1] . ' ' : '';
+		$check( 4 === substr_count( $html, '<li class="lvbr-prizes__card' ) && 1 === preg_match( '# data-lvbr-sponsor="\d+" #', $donor ) && false !== strpos( $donor, ' data-lvbr-placement="prize" ' ) && false !== strpos( $donor, ' href="https://pub.example" ' ) && false !== strpos( $donor, ' rel="sponsored noopener" ' ) && false !== strpos( $donor, ' target="_blank" ' ), '[lvbr_prizes] shows the prizes, with a sponsored link to the donor' );
 		$check( '' === do_shortcode( '[lvbr_prizes race="' . $other . '"]' ), '[lvbr_prizes] shows nothing for a race without prizes' );
 		$check( 0 === strpos( LVBR_Prizes::summary( $race ), '1st place: Sunday lunch for four · 2nd place: Two match tickets' ), 'the "Up for grabs" summary lists the prizes' );
 
@@ -1046,7 +1048,8 @@ switch ( $stage ) {
 		$sorted = $order;
 		sort( $sorted );
 		$check( ! in_array( false, $order, true ) && $order === $sorted && false === strpos( $wall, 'Smoke Hidden' ), 'the sponsor wall lists sponsors by tier, leaving out those not on the wall' );
-		$check( 1 === preg_match( '#<span data-lvbr-sponsor="\d+" data-lvbr-placement="wall">Smoke Café</span>#', $wall ), 'a sponsor without a website is shown without a link' );
+		$cafe = preg_match( '#<span ([^>]*)>Smoke Café</span>#', $wall, $cafe_tag ) ? ' ' . $cafe_tag[1] . ' ' : '';
+		$check( 1 === preg_match( '# data-lvbr-sponsor="\d+" #', $cafe ) && false !== strpos( $cafe, ' data-lvbr-placement="wall" ' ) && false === strpos( $cafe, 'href=' ), 'a sponsor without a website is shown without a link' );
 
 		$check( 'This race was made possible by Smoke Pub and Smoke FC.' === LVBR_Sponsors::email_line( LVBR_Races::get( $race ) ), 'the email line names the sponsors ticked for emails' );
 		foreach ( array( 'LVBR_Email_Launched', 'LVBR_Email_Results' ) as $class ) {
@@ -1162,7 +1165,8 @@ switch ( $stage ) {
 		$check( array( 'views' => 2, 'clicks' => 1 ) === LVBR_Sponsor_Stats::totals( $stats[ $pub ] ) && array( 'views' => 1, 'clicks' => 1 ) === $stats[ $pub ]['presented_by'] && 1 === $stats[ $fc ]['prize']['views'], 'totals per sponsor and placement add up' );
 
 		$html = do_shortcode( '[lvbr_sponsors race="' . $race . '"]' );
-		$check( false !== strpos( $html, 'data-lvbr-sponsor="' . $pub . '" data-lvbr-placement="wall"' ) && wp_script_is( 'lvbr-sponsor-stats', 'enqueued' ), 'sponsor links carry their placement, and the counting script is loaded' );
+		$pub_tagged = preg_match_all( '#<a [^>]*data-lvbr-sponsor="' . $pub . '"[^>]*>#', $html, $pub_tags ) && false !== strpos( implode( '', $pub_tags[0] ), 'data-lvbr-placement="wall"' );
+		$check( $pub_tagged && wp_script_is( 'lvbr-sponsor-stats', 'enqueued' ), 'sponsor links carry their placement, and the counting script is loaded' );
 
 		$screen = $render_race_screen( LVBR_Races::get( $race ) );
 		$check( false !== strpos( $screen, 'Shown 2 times · 1 clicks' ) && false !== strpos( $screen, 'action=lvbr_sponsor_stats_csv' ), 'the Sponsors panel shows each sponsor\'s totals and the CSV download' );
@@ -1298,7 +1302,8 @@ switch ( $stage ) {
 		$settings = new LVBR_Settings();
 		$clean    = $settings->sanitize( array_merge( LVBR_Settings::defaults(), array( 'tile_provider' => 'custom', 'tile_url' => 'http://tiles.example.com/{z}/{x}/{y}.png', 'tile_attribution' => 'Tiles <a href="https://example.com" onclick="x()">Example</a><script>alert(1)</script>' ) ) );
 		$check( '' === $clean['tile_url'], 'a custom tile URL must be https' );
-		$check( 'Tiles <a href="https://example.com">Example</a>alert(1)' === $clean['tile_attribution'], 'attribution keeps text and links only' );
+		// WordPress 7.2 drops a script's contents too; earlier versions keep them as text.
+		$check( in_array( $clean['tile_attribution'], array( 'Tiles <a href="https://example.com">Example</a>', 'Tiles <a href="https://example.com">Example</a>alert(1)' ), true ), 'attribution keeps text and links only' );
 		$clean = $settings->sanitize( array_merge( LVBR_Settings::defaults(), array( 'external_services' => 1, 'tile_provider' => 'custom', 'tile_url' => 'https://tiles.example.com/{z}/{x}/{y}.png?key=1', 'tile_attribution' => '© Example' ) ) );
 		$use( $clean );
 		$check( 'custom' === LVBR_Services::tiles()['provider'] && 'https://tiles.example.com/{z}/{x}/{y}.png?key=1' === LVBR_Services::tiles()['url'], 'a custom tile URL is used as given' );

@@ -27,7 +27,7 @@ class LVBR_Flight_Modes {
 	 * The modes. `half_life` is the hours of flight after which a balloon moves at half speed (0 = never slows);
 	 * `lands_after` is the hours of flight after which it comes down and stops (0 = never).
 	 *
-	 * @return array[]
+	 * @return array<string, array<string, mixed>>
 	 */
 	public static function all() {
 		return array(
@@ -58,7 +58,7 @@ class LVBR_Flight_Modes {
 	/**
 	 * Mode labels for selects.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public static function labels() {
 		return wp_list_pluck( self::all(), 'label' );
@@ -128,6 +128,7 @@ class LVBR_Flight_Modes {
 	 *
 	 * @param string $name  Input name.
 	 * @param string $value Selected mode.
+	 * @return void
 	 */
 	public static function render_cards( $name, $value ) {
 		$spans = array(

@@ -25,7 +25,7 @@ abstract class LVBR_Email_Race extends WC_Email {
 	/**
 	 * The entrant's balloons, from LVBR_Race_Emails::balloons_for().
 	 *
-	 * @var array[]
+	 * @var array<int, array<string, mixed>>
 	 */
 	public $balloons = array();
 
@@ -49,9 +49,10 @@ abstract class LVBR_Email_Race extends WC_Email {
 	/**
 	 * Send to one entrant.
 	 *
-	 * @param object  $race     Race.
-	 * @param string  $email    Entrant's email address.
-	 * @param array[] $balloons Their balloons in the race.
+	 * @param object                           $race     Race.
+	 * @param string                           $email    Entrant's email address.
+	 * @param array<int, array<string, mixed>> $balloons Their balloons in the race.
+	 * @return void
 	 */
 	public function trigger( $race, $email, $balloons ) {
 		$this->setup_locale();
@@ -76,7 +77,7 @@ abstract class LVBR_Email_Race extends WC_Email {
 	 * Template arguments shared by the HTML and plain versions.
 	 *
 	 * @param bool $plain_text Plain text version.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	protected function template_args( $plain_text ) {
 		return array(
@@ -115,7 +116,7 @@ abstract class LVBR_Email_Race extends WC_Email {
 	/**
 	 * A balloon's colour and team, for the email.
 	 *
-	 * @param array $balloon Balloon from LVBR_Race_Emails::balloons_for().
+	 * @param array<string, mixed> $balloon Balloon from LVBR_Race_Emails::balloons_for().
 	 * @return string
 	 */
 	public static function balloon_details( $balloon ) {

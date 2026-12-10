@@ -15,6 +15,8 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 /**
  * Clean up one site.
+ *
+ * @return void
  */
 function lvbr_uninstall_site() {
 	global $wpdb;

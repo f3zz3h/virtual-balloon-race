@@ -19,7 +19,7 @@ class LVBR_Monetization {
 	/**
 	 * Allowed logo types: extension regex => MIME.
 	 *
-	 * @var array
+	 * @var array<string, string>
 	 */
 	private static $logo_mimes = array(
 		'jpg|jpeg|jpe' => 'image/jpeg',
@@ -102,6 +102,8 @@ class LVBR_Monetization {
 
 	/**
 	 * Load the product-page script (launch picker + logo preview).
+	 *
+	 * @return void
 	 */
 	public function enqueue_assets() {
 		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
@@ -150,6 +152,8 @@ class LVBR_Monetization {
 
 	/**
 	 * Output add-on fields inside the balloon customisation box.
+	 *
+	 * @return void
 	 */
 	public function output_fields() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- re-populating the form after a failed add-to-cart.
@@ -294,9 +298,9 @@ class LVBR_Monetization {
 	/**
 	 * Store the add-ons on the cart item (and save the uploaded logo).
 	 *
-	 * @param array $cart_item_data Cart item data.
-	 * @param int   $product_id     Product ID.
-	 * @return array
+	 * @param array<string, mixed> $cart_item_data Cart item data.
+	 * @param int                  $product_id     Product ID.
+	 * @return array<string, mixed>
 	 */
 	public function add_cart_item_data( $cart_item_data, $product_id ) {
 		if ( ! LVBR_WooCommerce::is_balloon_product( $product_id ) || empty( $cart_item_data['lvbr_balloon_name'] ) ) {
@@ -376,6 +380,7 @@ class LVBR_Monetization {
 	 * Add the add-on prices to each balloon line.
 	 *
 	 * @param WC_Cart $cart Cart.
+	 * @return void
 	 */
 	public function apply_prices( $cart ) {
 		if ( is_admin() && ! wp_doing_ajax() ) {
@@ -401,9 +406,9 @@ class LVBR_Monetization {
 	/**
 	 * Show add-ons on cart and checkout lines.
 	 *
-	 * @param array $item_data Display rows.
-	 * @param array $cart_item Cart item.
-	 * @return array
+	 * @param array<int, array<string, mixed>> $item_data Display rows.
+	 * @param array<string, mixed>             $cart_item Cart item.
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function display_cart_item_data( $item_data, $cart_item ) {
 		$addons = isset( $cart_item['lvbr_addons'] ) ? (array) $cart_item['lvbr_addons'] : array();
@@ -438,7 +443,7 @@ class LVBR_Monetization {
 	/**
 	 * Human-readable launch point.
 	 *
-	 * @param array $launch Launch data.
+	 * @param array{lat: float, lng: float, label?: string} $launch Launch data.
 	 * @return string
 	 */
 	private static function launch_text( $launch ) {
@@ -452,7 +457,8 @@ class LVBR_Monetization {
 	 *
 	 * @param WC_Order_Item_Product $item          Order item.
 	 * @param string                $cart_item_key Cart item key.
-	 * @param array                 $values        Cart item values.
+	 * @param array<string, mixed>  $values        Cart item values.
+	 * @return void
 	 */
 	public function save_order_item_meta( $item, $cart_item_key, $values ) {
 		if ( ! empty( $values['lvbr_launch'] ) ) {
@@ -486,9 +492,9 @@ class LVBR_Monetization {
 	/**
 	 * Start the new balloon at its custom launch point and attach its logo.
 	 *
-	 * @param array                 $row  Balloon row.
+	 * @param array<string, mixed>  $row  Balloon row.
 	 * @param WC_Order_Item_Product $item Order item.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function apply_to_new_balloon( $row, $item ) {
 		$lat = $item->get_meta( '_lvbr_launch_lat', true );

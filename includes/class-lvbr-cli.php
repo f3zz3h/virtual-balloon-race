@@ -30,8 +30,9 @@ class LVBR_CLI {
 	 *     wp lvbr tick
 	 *     wp lvbr tick --race=summer-2026 --hours=6
 	 *
-	 * @param array $args       Positional args.
-	 * @param array $assoc_args Named args.
+	 * @param array<int, string>         $args       Positional args.
+	 * @param array<string, string|bool> $assoc_args Named args.
+	 * @return void
 	 */
 	public function tick( $args, $assoc_args ) {
 		if ( isset( $assoc_args['hours'] ) ) {
@@ -76,6 +77,8 @@ class LVBR_CLI {
 	 * List races with their stage and balloon count.
 	 *
 	 * @subcommand races
+	 *
+	 * @return void
 	 */
 	public function races() {
 		$rows = array();
@@ -98,6 +101,8 @@ class LVBR_CLI {
 
 	/**
 	 * Show schedule and the last update for each race.
+	 *
+	 * @return void
 	 */
 	public function status() {
 		$next = LVBR_Cron::next_run();
@@ -129,8 +134,9 @@ class LVBR_CLI {
 	 *     wp lvbr demo --balloons=60
 	 *     wp lvbr demo --remove
 	 *
-	 * @param array $args       Positional arguments.
-	 * @param array $assoc_args Options.
+	 * @param array<int, string>         $args       Positional arguments.
+	 * @param array<string, string|bool> $assoc_args Options.
+	 * @return void
 	 */
 	public function demo( $args, $assoc_args ) {
 		if ( isset( $assoc_args['remove'] ) ) {

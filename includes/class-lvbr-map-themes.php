@@ -22,7 +22,7 @@ class LVBR_Map_Themes {
 	/**
 	 * Themes a race can use, key => label.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public static function labels() {
 		return array(

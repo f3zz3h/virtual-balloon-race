@@ -90,6 +90,8 @@ class LVBR_Pages {
 	/**
 	 * A tracking page still on an earlier default gets the current one (team standings in 1.4.0, prizes in
 	 * 1.14.0). Pages the organiser has changed are left alone.
+	 *
+	 * @return void
 	 */
 	public static function upgrade_default_content() {
 		$id   = self::tracking_page_id();
@@ -174,6 +176,8 @@ class LVBR_Pages {
 
 	/**
 	 * Save / create / regenerate from the Settings screen.
+	 *
+	 * @return void
 	 */
 	public function handle_post() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -209,6 +213,8 @@ class LVBR_Pages {
 
 	/**
 	 * Entry products, or a button to create the default one (WooCommerce only).
+	 *
+	 * @return void
 	 */
 	private function render_products_row() {
 		if ( ! LVBR_Product_Type::available() ) {
@@ -253,6 +259,8 @@ class LVBR_Pages {
 
 	/**
 	 * Pages panel on the Settings screen.
+	 *
+	 * @return void
 	 */
 	public function render_panel() {
 		$id       = self::tracking_page_id();

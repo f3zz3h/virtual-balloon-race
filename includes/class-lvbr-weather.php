@@ -22,7 +22,7 @@ class LVBR_Weather {
 	/**
 	 * Per-request memo of cell => wind|false.
 	 *
-	 * @var array
+	 * @var array<string, array{speed: float, dir: float}|false>
 	 */
 	private static $memo = array();
 
@@ -64,6 +64,7 @@ class LVBR_Weather {
 	 * Fetch and cache wind for any of these cells not already cached.
 	 *
 	 * @param string[] $cells Cell keys.
+	 * @return void
 	 */
 	public static function prefetch( array $cells ) {
 		if ( ! LVBR_Services::allowed() ) {
@@ -136,7 +137,7 @@ class LVBR_Weather {
 	 * Call Open-Meteo for several cells in one request.
 	 *
 	 * @param string[] $cells Cell keys.
-	 * @return array Index => wind array|null, in the same order as $cells.
+	 * @return array<int, array{speed: float, dir: float}|null> Index => wind array|null, in the same order as $cells.
 	 */
 	private static function fetch_batch( array $cells ) {
 		$lats = array();
