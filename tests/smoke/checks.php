@@ -25,6 +25,26 @@ $render = static function ( $callable ) {
 	return (string) ob_get_clean();
 };
 
+// Whether $html has a <$tag> around $inner with all of $attrs (any order: WordPress 7.2's kses sorts attributes).
+$has_tag = static function ( $html, $tag, $inner, $attrs ) {
+	if ( ! preg_match_all( '#<' . $tag . '\s([^>]*)>' . preg_quote( $inner, '#' ) . '</' . $tag . '>#u', $html, $found ) ) {
+		return false;
+	}
+	foreach ( $found[1] as $attr_string ) {
+		$missing = array_filter(
+			$attrs,
+			static function ( $value, $name ) use ( $attr_string ) {
+				return 1 !== preg_match( '#(^|\s)' . preg_quote( $name, '#' ) . '="' . $value . '"#', $attr_string );
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
+		if ( ! $missing ) {
+			return true;
+		}
+	}
+	return false;
+};
+
 // Render the race edit screen for a race (private method, so via reflection).
 $render_race_screen = static function ( $race ) use ( $render ) {
 	$method = new ReflectionMethod( 'LVBR_Admin_Races', 'render_form' );
@@ -979,11 +999,7 @@ switch ( $stage ) {
 		$check( array( '1st place', '2nd place', 'Random draw', 'Furthest Eco-Glide' ) === array_map( array( 'LVBR_Prizes', 'title' ), $prizes ) && $prizes[0]->sponsor && 'Smoke Pub' === $prizes[0]->sponsor->name, 'prizes are saved in order, with their sponsor' );
 
 		$html = do_shortcode( '[lvbr_prizes race="' . $race . '"]' );
-		$prize_ok = 4 === substr_count( $html, '<li class="lvbr-prizes__card' ) && 1 === preg_match( '#Donated by <a data-lvbr-sponsor="\d+" data-lvbr-placement="prize" href="https://pub.example" rel="sponsored noopener" target="_blank">Smoke Pub</a>#', $html );
-		$check( $prize_ok, '[lvbr_prizes] shows the prizes, with a sponsored link to the donor' );
-		if ( ! $prize_ok ) {
-			echo 'Prize HTML: ', preg_replace( '/\s+/', ' ', $html ), "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
-		}
+		$check( 4 === substr_count( $html, '<li class="lvbr-prizes__card' ) && 1 === preg_match( '#Donated by <a [^>]*>Smoke Pub</a>#', $html ) && $has_tag( $html, 'a', 'Smoke Pub', array( 'data-lvbr-sponsor' => '\\d+', 'data-lvbr-placement' => 'prize', 'href' => 'https://pub\\.example', 'rel' => 'sponsored noopener', 'target' => '_blank' ) ), '[lvbr_prizes] shows the prizes, with a sponsored link to the donor' );
 		$check( '' === do_shortcode( '[lvbr_prizes race="' . $other . '"]' ), '[lvbr_prizes] shows nothing for a race without prizes' );
 		$check( 0 === strpos( LVBR_Prizes::summary( $race ), '1st place: Sunday lunch for four · 2nd place: Two match tickets' ), 'the "Up for grabs" summary lists the prizes' );
 
@@ -1050,7 +1066,7 @@ switch ( $stage ) {
 		$sorted = $order;
 		sort( $sorted );
 		$check( ! in_array( false, $order, true ) && $order === $sorted && false === strpos( $wall, 'Smoke Hidden' ), 'the sponsor wall lists sponsors by tier, leaving out those not on the wall' );
-		$check( 1 === preg_match( '#<span data-lvbr-sponsor="\d+" data-lvbr-placement="wall">Smoke Café</span>#', $wall ), 'a sponsor without a website is shown without a link' );
+		$check( $has_tag( $wall, 'span', 'Smoke Café', array( 'data-lvbr-sponsor' => '\\d+', 'data-lvbr-placement' => 'wall' ) ), 'a sponsor without a website is shown without a link' );
 
 		$check( 'This race was made possible by Smoke Pub and Smoke FC.' === LVBR_Sponsors::email_line( LVBR_Races::get( $race ) ), 'the email line names the sponsors ticked for emails' );
 		foreach ( array( 'LVBR_Email_Launched', 'LVBR_Email_Results' ) as $class ) {
