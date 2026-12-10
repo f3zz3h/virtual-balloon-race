@@ -1182,7 +1182,7 @@ switch ( $stage ) {
 		$check( array( 'views' => 2, 'clicks' => 1 ) === LVBR_Sponsor_Stats::totals( $stats[ $pub ] ) && array( 'views' => 1, 'clicks' => 1 ) === $stats[ $pub ]['presented_by'] && 1 === $stats[ $fc ]['prize']['views'], 'totals per sponsor and placement add up' );
 
 		$html = do_shortcode( '[lvbr_sponsors race="' . $race . '"]' );
-		$check( false !== strpos( $html, 'data-lvbr-sponsor="' . $pub . '" data-lvbr-placement="wall"' ) && wp_script_is( 'lvbr-sponsor-stats', 'enqueued' ), 'sponsor links carry their placement, and the counting script is loaded' );
+		$check( 1 === preg_match( '#<a\s(?=[^>]*data-lvbr-sponsor="' . $pub . '")(?=[^>]*data-lvbr-placement="wall")#', $html ) && wp_script_is( 'lvbr-sponsor-stats', 'enqueued' ), 'sponsor links carry their placement, and the counting script is loaded' );
 
 		$screen = $render_race_screen( LVBR_Races::get( $race ) );
 		$check( false !== strpos( $screen, 'Shown 2 times · 1 clicks' ) && false !== strpos( $screen, 'action=lvbr_sponsor_stats_csv' ), 'the Sponsors panel shows each sponsor\'s totals and the CSV download' );
