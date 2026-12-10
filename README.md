@@ -177,7 +177,7 @@ You can still build your own pages:
 
 | Shortcode | Attributes |
 | --- | --- |
-| `[lvbr_map]` | `race` = ID, slug or `current`. Without it, the page's `?race=` is used, else the current race. `height` (default `520px`). `list="no"` hides the side list |
+| `[lvbr_map]` | `race` = ID, slug or `current`. Without it, the page's `?race=` is used, else the current race. `height` (default `520px`). `list="no"` hides the side list. `theme` = `winter`, `summer`, `easter` or `none` overrides the race's map theme for this map |
 | `[lvbr_leaderboard]` | `race` (as above). `per_page`: entries per page (default from Settings, 10; `all` for everything; `limit` is the older name). `map_url`: where names link (default: the tracking page) |
 | `[lvbr_prizes race="…"]` | The race's prizes as cards, with "Donated by" links (nothing when it has none) |
 | `[lvbr_sponsors race="…"]` | The race's sponsor wall, by tier (nothing when it has none) |
@@ -251,6 +251,7 @@ includes/
   class-lvbr-geo.php             Great-circle destination / distance
   class-lvbr-map.php             REST API + [lvbr_map]
   class-lvbr-embed.php           Embeddable map page (/balloon-race/embed/<race>/) for other websites
+  class-lvbr-map-themes.php      Seasonal map themes (winter, summer, Easter)
   class-lvbr-frontend.php        [lvbr_leaderboard], [lvbr_races] + frontend assets
   class-lvbr-pages.php           Tracking page: create on install, Settings → Pages, tracking_url()
   class-lvbr-account.php         My Account → My balloons
@@ -307,7 +308,7 @@ Uncached grid cells are fetched in batches (up to 50 per request), and a failed 
 | --- | --- |
 | `GET /wp-json/lvbr/v1/races` | `{ current, races: [{ id, name, slug, status, status_label, entries_open, launch_at, end_at, launch, entry_limit, places_left }] }` (`entry_limit` and `places_left` are null when there's no limit) |
 | `GET /wp-json/lvbr/v1/leaderboard?race=<id\|slug>&page=&per_page=&search=&mine=&map_url=` | One page of a race's leaderboard as rendered table rows: `{ html, total, page, pages, per_page }`. Used by big races (see Leaderboard paging). `search` matches balloon name, public owner name and team; `mine=1` limits to the logged-in viewer's balloons (send the `wp_rest` nonce) |
-| `GET /wp-json/lvbr/v1/balloons?race=<id\|slug\|current>` | `{ race, launch, updated_at, next_at, balloons: [{ id, rank, name, owner, color, hex, helium, distance, burst, lat, lng, logo, logo_fit, team, trail, from_start, travelled }], teams: [{ id, rank, name, color, balloons, score, leader }], scoring, ranking }`. `distance` is the measure the race ranks by. `teams` is empty and `team` null when the race doesn't use teams. Above 300 balloons (filter `lvbr_map_all_trails_up_to`), `trail` is only sent for the top 25 and for IDs in `trails=1,2,…` (up to 50), and `trails` is `"some"` (else `"all"`). Sends an `ETag` and answers `If-None-Match` with 304 |
+| `GET /wp-json/lvbr/v1/balloons?race=<id\|slug\|current>` | `{ race, theme, launch, updated_at, next_at, balloons: [{ id, rank, name, owner, color, hex, helium, distance, burst, lat, lng, logo, logo_fit, team, trail, from_start, travelled }], teams: [{ id, rank, name, color, balloons, score, leader }], scoring, ranking }`. `distance` is the measure the race ranks by. `teams` is empty and `team` null when the race doesn't use teams. Above 300 balloons (filter `lvbr_map_all_trails_up_to`), `trail` is only sent for the top 25 and for IDs in `trails=1,2,…` (up to 50), and `trails` is `"some"` (else `"all"`). Sends an `ETag` and answers `If-None-Match` with 304 |
 | `GET /wp-json/lvbr/v1/trail?race=<id\|slug>&id=<balloon id>` | `{ id, trail }`: one balloon's trail, for big races where the map loads it on demand |
 
 Emails and order details are never included, and owners are first name + initial. Responses are sent with no-cache headers, including LiteSpeed's.
@@ -337,6 +338,7 @@ wp lvbr demo --remove                     # remove demo races
 | `lvbr_product_preview` | filter | Return false to keep the product images instead of the live balloon preview (`$show, $product`) |
 | `lvbr_match_balloons_by_email` | filter | Return true to also give users the balloons whose order email matches their account or billing email (`$match, $user`). Off by default, as WooCommerce doesn't verify those emails |
 | `lvbr_leaderboard_server_paging_from` | filter | From how many balloons the leaderboard is paged and searched on the server (default 500) |
+| `lvbr_map_theme` | filter | A race's map theme: `''`, `winter`, `summer` or `easter` (args: theme, race) |
 | `lvbr_map_all_trails_up_to` | filter | Up to how many balloons the map gets every trail (default 300); above it, the top 25, the viewer's and the selected balloon's |
 | `lvbr_embed_enabled` | filter | Return false to switch off a race's embeddable map and its embed code box (`$enabled, $race`) |
 | `lvbr_embed_frame_ancestors` | filter | Origins allowed to frame the embed page, e.g. `array( 'https://myschool.example' )` (default `array( '*' )`, any site) (`$origins, $race`) |

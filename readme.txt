@@ -31,6 +31,7 @@ Supporters buy an entry in your WooCommerce shop, name their balloon, choose its
 * A tracking page and a ready-to-sell "Balloon Race Entry" product are created for you
 * Paid extras: tactical helium strategy, custom launch point, logo upload
 * Optional teams (e.g. houses or classes), scored by average, total or best distance
+* Seasonal map themes per race: winter (frosty map, falling snow), magical summer (warm map, sparkles) and Easter (pastel map, egg balloons)
 * Optional entry limits, with "Only N places left!" and "Sold out" in the shop
 * Three flight modes: Drift (true to life), Soar (the default) and Jetstream (maximum distance)
 * Refunded, cancelled or failed orders take their balloons out of the race automatically
@@ -135,6 +136,7 @@ Used by the "search for a place" box when choosing a launch point (in Settings, 
 
 = 2.1.0 =
 * New: embed a race's live map on a website that isn't WordPress, such as Wix, Squarespace or a school portal. Each race's screen has the iframe code to copy; the page it shows is at /balloon-race/embed/<race>/.
+* New: map themes. On its race screen, a race can pick a seasonal look for its map: Winter (frosty map, falling snow and snow-capped balloons), Magical summer (warm, bright map with sparkles and a sun glow) or Easter (pastel map, egg-shaped balloons and drifting eggs). The usual map is only tinted, so places stay readable, and no extra map tiles or services are used. The moving decoration is left out for visitors who ask their device for reduced motion. One map can use a different look with `[lvbr_map theme="winter"]`, or none with `theme="none"`.
 * New: rude balloon names are refused. Names show on the public map and leaderboard, so a name with a blocked word is turned away at add to basket and the buyer is asked to choose another. On by default; under Settings → Balloon names you can turn off the built-in list of common English swear words and slurs, add your own words, and always allow names caught by mistake. The check runs on your site only. Balloons already bought with a blocked word are marked "Name flagged" on the leaderboard screen.
 * Changed: new sites launch from Ashton Court, Bristol by default.
 * Changed: the plugin's REST routes check permissions. The map and leaderboard stay public (close them with the `lvbr_rest_can_read` filter), and sponsor view and click counts are only accepted while counting is turned on.
