@@ -22,11 +22,219 @@
 	var balloonSvg = window.lvbrBalloon.svg;
 
 	// Small balloon for the side list and popups.
-	function miniBalloon(b) {
+	function miniBalloon(b, look) {
 		var span = el('span', 'lvbr-mini-balloon');
-		span.innerHTML = balloonSvg(b.hex, b.burst);
+		span.innerHTML = balloonSvg(b.hex, b.burst, '', '', look);
 		return span;
 	}
+
+	// Map themes (chosen per race): launch flag colours and the decoration drifting over the map.
+	// The tile tint and backgrounds are in frontend.css (.lvbr-map--theme-…).
+	var THEMES = {
+		'': { flag: '#e26a2c', flagEdge: '#b5501d', pole: '#12324a' },
+		winter: { flag: '#bfe0ff', flagEdge: '#4f7fa8', pole: '#2c4f6e', decor: 'snow' },
+		summer: { flag: '#ffc83d', flagEdge: '#e07b1a', pole: '#6b3d12', decor: 'sparkle' },
+		easter: { flag: '#f7b6d2', flagEdge: '#b07cc6', pole: '#6b4f7a', decor: 'eggs' }
+	};
+
+	var EASTER_COLOURS = ['#f7b6d2', '#c9b6f2', '#b6e3f2', '#fff1a8', '#bff2c9'];
+
+	function reducedMotion() {
+		return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+	}
+
+	// Light falling snow, twinkling sparkles or drifting eggs on a canvas over the map.
+	// It never takes clicks, pauses when the page is hidden or the map is off screen,
+	// and does not run for visitors who ask for reduced motion.
+	function Decor(stage, kind) {
+		this.kind = kind;
+		this.stage = stage;
+		this.canvas = el('canvas', 'lvbr-map__decor');
+		this.canvas.setAttribute('aria-hidden', 'true');
+		this.ctx = this.canvas.getContext('2d');
+		this.parts = [];
+		this.visible = true;
+		this.frame = null;
+		this.last = 0;
+		this.tick = this.tick.bind(this);
+
+		if (!this.ctx) {
+			return;
+		}
+
+		stage.appendChild(this.canvas);
+
+		if ('IntersectionObserver' in window) {
+			this.observer = new IntersectionObserver(function (entries) {
+				this.visible = entries[0].isIntersecting;
+				this.play();
+			}.bind(this));
+			this.observer.observe(this.canvas);
+		}
+
+		this.onVisibility = this.play.bind(this);
+		document.addEventListener('visibilitychange', this.onVisibility);
+
+		if (window.matchMedia) {
+			this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+			this.onMotion = this.play.bind(this);
+			if (this.motionQuery.addEventListener) {
+				this.motionQuery.addEventListener('change', this.onMotion);
+			}
+		}
+
+		this.play();
+	}
+
+	Decor.prototype.play = function () {
+		var run = this.visible && !document.hidden && !reducedMotion();
+
+		if (run && !this.frame) {
+			this.last = 0;
+			this.frame = window.requestAnimationFrame(this.tick);
+		} else if (!run && this.frame) {
+			window.cancelAnimationFrame(this.frame);
+			this.frame = null;
+		}
+
+		// Nothing left on the map while it is still.
+		this.canvas.hidden = reducedMotion();
+	};
+
+	Decor.prototype.spawn = function (w, h, anywhere) {
+		var kind = this.kind;
+		var p = {
+			x: Math.random() * w,
+			y: anywhere ? Math.random() * h : -10,
+			phase: Math.random() * Math.PI * 2
+		};
+
+		if (kind === 'snow') {
+			p.r = 1 + Math.random() * 2.2;
+			p.vy = 14 + p.r * 9;
+			p.sway = 6 + Math.random() * 14;
+		} else if (kind === 'eggs') {
+			p.r = 4 + Math.random() * 3;
+			p.vy = 10 + Math.random() * 10;
+			p.sway = 10 + Math.random() * 10;
+			p.colour = EASTER_COLOURS[Math.floor(Math.random() * EASTER_COLOURS.length)];
+		} else {
+			// Sparkles twinkle where they are, rising slowly.
+			p.y = Math.random() * h;
+			p.r = 3 + Math.random() * 4;
+			p.vy = -(3 + Math.random() * 6);
+			p.sway = 4;
+			p.speed = 0.6 + Math.random() * 1.2;
+		}
+
+		return p;
+	};
+
+	Decor.prototype.tick = function (now) {
+		var canvas = this.canvas;
+		var ctx = this.ctx;
+		var ratio = window.devicePixelRatio || 1;
+		var w = canvas.clientWidth;
+		var h = canvas.clientHeight;
+		var dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0;
+		var kind = this.kind;
+		var want;
+		var i;
+
+		this.last = now;
+		this.frame = window.requestAnimationFrame(this.tick);
+
+		if (!w || !h) {
+			return;
+		}
+
+		if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+			canvas.width = Math.round(w * ratio);
+			canvas.height = Math.round(h * ratio);
+		}
+
+		// Few enough that the map underneath stays easy to read.
+		want = Math.min(kind === 'snow' ? 90 : (kind === 'eggs' ? 14 : 36), Math.round(w * h / (kind === 'snow' ? 7000 : (kind === 'eggs' ? 30000 : 12000))));
+		while (this.parts.length < want) {
+			this.parts.push(this.spawn(w, h, true));
+		}
+		this.parts.length = want;
+
+		ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+		ctx.clearRect(0, 0, w, h);
+
+		for (i = 0; i < this.parts.length; i++) {
+			var p = this.parts[i];
+
+			p.phase += dt * (p.speed || 1);
+			p.y += p.vy * dt;
+
+			if (p.y > h + 12 || p.y < -12) {
+				this.parts[i] = p = this.spawn(w, h, false);
+				if (kind === 'sparkle') {
+					p.y = h + 6;
+				}
+			}
+
+			var x = p.x + Math.sin(p.phase) * p.sway;
+
+			if (kind === 'snow') {
+				// A faint blue edge keeps the flakes visible on pale, frosty tiles.
+				ctx.globalAlpha = 0.9;
+				ctx.fillStyle = '#ffffff';
+				ctx.strokeStyle = 'rgba(90, 130, 175, 0.55)';
+				ctx.lineWidth = 0.7;
+				ctx.beginPath();
+				ctx.arc(x, p.y, p.r, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.stroke();
+			} else if (kind === 'eggs') {
+				ctx.globalAlpha = 0.8;
+				ctx.save();
+				ctx.translate(x, p.y);
+				ctx.rotate(Math.sin(p.phase * 0.7) * 0.5);
+				ctx.fillStyle = p.colour;
+				ctx.strokeStyle = 'rgba(120, 90, 140, 0.45)';
+				ctx.lineWidth = 0.8;
+				ctx.beginPath();
+				ctx.ellipse(0, 0, p.r * 0.78, p.r, 0, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.stroke();
+				ctx.restore();
+			} else {
+				var a = 0.5 + 0.5 * Math.sin(p.phase * 3);
+				var r = p.r * (0.6 + 0.4 * a);
+				ctx.globalAlpha = 0.25 + 0.65 * a;
+				ctx.fillStyle = i % 3 ? '#ffd23f' : '#fff6c8';
+				ctx.strokeStyle = 'rgba(200, 120, 0, 0.6)';
+				ctx.lineWidth = 0.6;
+				ctx.beginPath();
+				ctx.moveTo(x, p.y - r);
+				ctx.quadraticCurveTo(x, p.y, x + r, p.y);
+				ctx.quadraticCurveTo(x, p.y, x, p.y + r);
+				ctx.quadraticCurveTo(x, p.y, x - r, p.y);
+				ctx.quadraticCurveTo(x, p.y, x, p.y - r);
+				ctx.fill();
+				ctx.stroke();
+			}
+		}
+
+		ctx.globalAlpha = 1;
+	};
+
+	Decor.prototype.destroy = function () {
+		if (this.frame) {
+			window.cancelAnimationFrame(this.frame);
+		}
+		if (this.observer) {
+			this.observer.disconnect();
+		}
+		document.removeEventListener('visibilitychange', this.onVisibility);
+		if (this.motionQuery && this.motionQuery.removeEventListener) {
+			this.motionQuery.removeEventListener('change', this.onMotion);
+		}
+		this.canvas.remove();
+	};
 
 	function formatKm(value) {
 		return Number(value).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -47,6 +255,8 @@
 		this.teams = {};
 		this.teamFilter = null;
 		this.teamEl = root.querySelector('.lvbr-map__team');
+		this.theme = null;
+		this.decor = null;
 
 		(this.config.mine || []).forEach(function (id) {
 			this.mine[id] = true;
@@ -207,6 +417,7 @@
 		var self = this;
 		var seen = {};
 
+		this.setTheme(this.config.theme ? (this.config.theme === 'none' ? '' : this.config.theme) : (data.theme || ''));
 		this.setLaunch(data.launch);
 		this.setSponsors(data.sponsors || []);
 
@@ -236,6 +447,51 @@
 		this.renderMeta(data);
 	};
 
+	// Switch the map's look: tiles and background (CSS), launch flag, balloons and decoration.
+	RaceMap.prototype.setTheme = function (key) {
+		key = THEMES[key] ? key : '';
+
+		if (key === this.theme) {
+			return;
+		}
+
+		Object.keys(THEMES).forEach(function (name) {
+			if (name) {
+				this.root.classList.remove('lvbr-map--theme-' + name);
+			}
+		}, this);
+		if (key) {
+			this.root.classList.add('lvbr-map--theme-' + key);
+		}
+		this.theme = key;
+
+		if (this.decor) {
+			this.decor.destroy();
+			this.decor = null;
+		}
+		if (THEMES[key].decor) {
+			// Inside the map, so it is clipped to it: over the balloons, under the zoom buttons.
+			this.decor = new Decor(this.map.getContainer(), THEMES[key].decor);
+		}
+
+		if (this.launchMarker) {
+			this.launchMarker.setIcon(this.launchIcon());
+		}
+
+		// Balloon icons are redrawn on the next applyStyles(); their key includes the theme.
+	};
+
+	RaceMap.prototype.launchIcon = function () {
+		var t = THEMES[this.theme || ''];
+
+		return L.divIcon({
+			className: 'lvbr-launch-icon',
+			html: '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M4 2v25" stroke="' + t.pole + '" stroke-width="2" stroke-linecap="round"/><path d="M5 3h15l-3.5 4.5L20 12H5z" fill="' + t.flag + '" stroke="' + t.flagEdge + '" stroke-width="1" stroke-linejoin="round"/></svg>',
+			iconSize: [24, 28],
+			iconAnchor: [4, 27]
+		});
+	};
+
 	RaceMap.prototype.setLaunch = function (launch) {
 		if (!launch) {
 			return;
@@ -245,12 +501,7 @@
 
 		if (!this.launchMarker) {
 			this.launchMarker = L.marker(latlng, {
-				icon: L.divIcon({
-					className: 'lvbr-launch-icon',
-					html: '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M4 2v25" stroke="#12324a" stroke-width="2" stroke-linecap="round"/><path d="M5 3h15l-3.5 4.5L20 12H5z" fill="#e26a2c" stroke="#b5501d" stroke-width="1" stroke-linejoin="round"/></svg>',
-					iconSize: [24, 28],
-					iconAnchor: [4, 27]
-				}),
+				icon: this.launchIcon(),
 				keyboard: false,
 				zIndexOffset: -100
 			}).addTo(this.map);
@@ -420,7 +671,7 @@
 	RaceMap.prototype.balloonIcon = function (b, selected) {
 		var width = (b.logo ? 34 : 22) * (selected ? 1.35 : 1);
 		var height = width * 1.5;
-		var html = '<span class="lvbr-balloon' + (b.logo ? ' lvbr-balloon--logo' : '') + (b.burst ? ' is-burst' : '') + (b.sea === 'down' && !b.burst ? ' is-splashed' : '') + '">' + balloonSvg(b.hex, b.burst, b.logo, b.logo_fit);
+		var html = '<span class="lvbr-balloon' + (b.logo ? ' lvbr-balloon--logo' : '') + (b.burst ? ' is-burst' : '') + (b.sea === 'down' && !b.burst ? ' is-splashed' : '') + '">' + balloonSvg(b.hex, b.burst, b.logo, b.logo_fit, this.theme);
 
 		return L.divIcon({
 			className: 'lvbr-balloon-icon' + (selected ? ' is-selected' : '') + (this.isMine(b.id) ? ' is-mine' : ''),
@@ -488,7 +739,7 @@
 		var wrap = el('div', 'lvbr-popup');
 		var title = el('strong', 'lvbr-popup__title', b.name);
 
-		title.prepend(miniBalloon(b));
+		title.prepend(miniBalloon(b, this.theme));
 		wrap.appendChild(title);
 
 		var km = ' ' + (i18n.km || 'km');
@@ -583,7 +834,7 @@
 			}
 
 			// Only rebuild the icon when something it shows has changed.
-			var key = [b.hex, b.burst, b.sea, b.logo, b.logo_fit, selected, self.isMine(b.id)].join('|');
+			var key = [b.hex, b.burst, b.sea, b.logo, b.logo_fit, selected, self.isMine(b.id), self.theme].join('|');
 			if (key !== item.iconKey) {
 				item.marker.setIcon(self.balloonIcon(b, selected));
 				item.iconKey = key;
@@ -738,7 +989,7 @@
 			btn.type = 'button';
 
 			btn.appendChild(el('span', 'lvbr-map__rank', b.rank ? String(b.rank) : '–'));
-			btn.appendChild(miniBalloon(b));
+			btn.appendChild(miniBalloon(b, self.theme));
 			var name = el('span', 'lvbr-map__name', b.name);
 			if (b.sea && !b.burst && self.raceStatus() !== 'upcoming' && self.raceStatus() !== 'on_sale') {
 				// A small wave after the name: over the sea, or down in it.

@@ -31,6 +31,7 @@ Supporters buy an entry in your WooCommerce shop, name their balloon, choose its
 * A tracking page and a ready-to-sell "Balloon Race Entry" product are created for you
 * Paid extras: tactical helium strategy, custom launch point, logo upload
 * Optional teams (e.g. houses or classes), scored by average, total or best distance
+* Seasonal map themes per race: winter (frosty map, falling snow), magical summer (warm map, sparkles) and Easter (pastel map, egg balloons)
 * Optional entry limits, with "Only N places left!" and "Sold out" in the shop
 * Three flight modes: Drift (true to life), Soar (the default) and Jetstream (maximum distance)
 * Refunded, cancelled or failed orders take their balloons out of the race automatically
@@ -133,6 +134,7 @@ Used by the "search for a place" box when choosing a launch point (in Settings, 
 == Changelog ==
 
 = 2.1.0 =
+* New: map themes. On its race screen, a race can pick a seasonal look for its map: Winter (frosty map, falling snow and snow-capped balloons), Magical summer (warm, bright map with sparkles and a sun glow) or Easter (pastel map, egg-shaped balloons and drifting eggs). The usual map is only tinted, so places stay readable, and no extra map tiles or services are used. The moving decoration is left out for visitors who ask their device for reduced motion. One map can use a different look with `[lvbr_map theme="winter"]`, or none with `theme="none"`.
 * New: land and sea. The map shows when a balloon is over the sea. Under Settings → Race movement (or a race's Movement) you can choose **Splash down at the coast**: a balloon that reaches the sea comes down just off the coast and stops there, keeping its distance and place, and the map marks it "Splashed down at sea". Land and sea come from a coastline map built into the plugin, so nothing extra is looked up online.
 * New: **Wind height** (Settings): balloons can follow the live wind at 10 m (as before), 80 m, 120 m or 180 m. Higher winds are usually stronger and steadier.
 * New: **Storm wind measure** (Settings → Bursts, or per race): storm bursts can be judged on gusts instead of the steady wind.

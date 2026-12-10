@@ -21,7 +21,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'LVBR_VERSION', '2.1.0' );
-define( 'LVBR_DB_VERSION', '1.17.0' );
+define( 'LVBR_DB_VERSION', '1.18.0' );
 define( 'LVBR_PLUGIN_FILE', __FILE__ );
 define( 'LVBR_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LVBR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -46,6 +46,7 @@ require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-admin.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-admin-races.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-frontend.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-map.php';
+require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-map-themes.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-pages.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-woocommerce.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-monetization.php';
