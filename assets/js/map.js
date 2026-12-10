@@ -671,7 +671,7 @@
 	RaceMap.prototype.balloonIcon = function (b, selected) {
 		var width = (b.logo ? 34 : 22) * (selected ? 1.35 : 1);
 		var height = width * 1.5;
-		var html = '<span class="lvbr-balloon' + (b.logo ? ' lvbr-balloon--logo' : '') + (b.burst ? ' is-burst' : '') + '">' + balloonSvg(b.hex, b.burst, b.logo, b.logo_fit, this.theme);
+		var html = '<span class="lvbr-balloon' + (b.logo ? ' lvbr-balloon--logo' : '') + (b.burst ? ' is-burst' : '') + (b.sea === 'down' && !b.burst ? ' is-splashed' : '') + '">' + balloonSvg(b.hex, b.burst, b.logo, b.logo_fit, this.theme);
 
 		return L.divIcon({
 			className: 'lvbr-balloon-icon' + (selected ? ' is-selected' : '') + (this.isMine(b.id) ? ' is-mine' : ''),
@@ -781,8 +781,14 @@
 		if (stage === 'upcoming' || stage === 'on_sale') {
 			return i18n.waiting || 'Waiting for launch';
 		}
+		if (b.sea === 'down') {
+			return i18n.splashed || 'Splashed down at sea';
+		}
 		if (stage === 'finished') {
 			return (this.data.race && this.data.race.status_label) || 'Finished';
+		}
+		if (b.sea === 'over') {
+			return i18n.overSea || 'Flying over the sea';
 		}
 		return i18n.active || 'Flying';
 	};
@@ -828,7 +834,7 @@
 			}
 
 			// Only rebuild the icon when something it shows has changed.
-			var key = [b.hex, b.burst, b.logo, b.logo_fit, selected, self.isMine(b.id), self.theme].join('|');
+			var key = [b.hex, b.burst, b.sea, b.logo, b.logo_fit, selected, self.isMine(b.id), self.theme].join('|');
 			if (key !== item.iconKey) {
 				item.marker.setIcon(self.balloonIcon(b, selected));
 				item.iconKey = key;
@@ -984,7 +990,19 @@
 
 			btn.appendChild(el('span', 'lvbr-map__rank', b.rank ? String(b.rank) : '–'));
 			btn.appendChild(miniBalloon(b, self.theme));
-			btn.appendChild(el('span', 'lvbr-map__name', b.name));
+			var name = el('span', 'lvbr-map__name', b.name);
+			if (b.sea && !b.burst && self.raceStatus() !== 'upcoming' && self.raceStatus() !== 'on_sale') {
+				// A small wave after the name: over the sea, or down in it.
+				var sea = el('span', 'lvbr-map__sea' + (b.sea === 'down' ? ' is-down' : ''));
+				var label = b.sea === 'down' ? (self.i18n.splashed || 'Splashed down at sea') : (self.i18n.atSea || 'Over the sea');
+				var wave = el('span', null, '\u2248');
+				wave.setAttribute('aria-hidden', 'true');
+				sea.title = label;
+				sea.appendChild(wave);
+				sea.appendChild(el('span', 'screen-reader-text', label));
+				name.appendChild(sea);
+			}
+			btn.appendChild(name);
 			if (self.isMine(b.id)) {
 				btn.appendChild(el('span', 'lvbr-map__yours', self.i18n.yours || 'Yours'));
 			}

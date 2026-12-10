@@ -37,8 +37,10 @@ A WordPress + WooCommerce plugin for running virtual balloon races as fundraiser
 | Base speed, helium multipliers, random variance | How far balloons travel per hour. Max Height is faster, Eco-Glide slower |
 | Default launch point | Pre-filled when you create a race. Search a place or click the map |
 | Live wind / per-balloon wind / wind influence | Real wind from Open-Meteo (free, no key). Per-balloon wind makes paths split apart as balloons spread |
+| Wind height | Which live wind balloons follow: 10 m (default), 80 m, 120 m or 180 m. Falls back to 10 m where the forecast has no higher wind |
+| Balloons reaching the sea | **Keep flying over the sea** (default) or **Splash down at the coast**: a balloon that reaches the sea comes down just off the coast and stops, keeping its distance and place. Balloons launched at sea are never stopped. The map shows a wave by balloons over the sea and ripples under ones that splashed down |
 | Default heading | Direction balloons travel if wind data isn't available |
-| Burst chances | Max Height burst chance per day, plus storm bursts above a wind threshold (Eco-Glide is immune) |
+| Burst chances | Max Height burst chance per day, plus storm bursts above a wind threshold (Eco-Glide is immune), judged on the steady wind or, with **Storm wind measure**, on gusts |
 | Map and leaderboard | Default zoom, how often the public map refreshes, trail length, and **leaderboard entries per page** (10 by default; visitors can change it) |
 | Maps, weather and place search | **Allow external services**: off on new sites until you allow it, here or from the prompt on the plugin's screens. Until then maps show balloons without a background map, balloons follow the default heading and place search is hidden. **Map tiles**: OpenStreetMap (default; free, light use only), MapTiler or Stadia Maps (with a **map API key**), or a **custom tile URL** with its attribution. **Place search**: Nominatim (default), MapTiler (same key, needs MapTiler tiles) or off. **Open-Meteo API key** for commercial use (wind then comes from Open-Meteo's customer API; the key stays on the server). A keyed provider without a key falls back to OpenStreetMap. Map keys are visible in browsers, so restrict them to the site's address |
 | Shop add-ons | Turn extras on or off and set their prices |
@@ -240,6 +242,7 @@ includes/
   class-lvbr-cron.php            Scheduling (Action Scheduler or WP-Cron) and the tick
   class-lvbr-weather.php         Open-Meteo wind, batched by ~11 km grid cell, cached in transients
   class-lvbr-geo.php             Great-circle destination / distance
+  class-lvbr-land.php            Land or sea at a position, from data/land-mask.dat
   class-lvbr-map.php             REST API + [lvbr_map]
   class-lvbr-map-themes.php      Seasonal map themes (winter, summer, Easter)
   class-lvbr-frontend.php        [lvbr_leaderboard], [lvbr_races] + frontend assets
@@ -264,6 +267,8 @@ includes/
   class-lvbr-product-preview.php Live balloon preview in place of the product images
   class-lvbr-cli.php             wp lvbr …
 assets/vendor/leaflet/          Leaflet 1.9.4 (BSD-2-Clause), bundled: no third-party CDN
+data/land-mask.dat              0.05° land/sea grid from Natural Earth 1:10m land + minor islands (public domain); rebuild with tools/build-land-mask.py
+tools/                          Development scripts (not in the plugin zip)
 assets/js/balloon.js            Balloon drawing (SVG) shared by the map and product page
 assets/js/map.js                Public Leaflet map
 assets/js/product.js            Product page launch picker + logo preview
@@ -288,7 +293,8 @@ For each **Flying** race, a scheduled tick simulates the time since that race's 
 1. Look up the wind for the balloon's grid cell. If that fails, use the wind at the launch point, then the default heading.
 2. Travel bearing = wind direction + 180° (Open-Meteo reports where wind comes *from*), ±12° random jitter.
 3. Distance = base speed × helium multiplier × hours × wind factor × (1 ± variance). The wind factor is a clamped blend of base speed and real wind speed.
-4. Move to the new position, add it to the trail, then roll for bursts. Daily rates are converted to the tick length: `1 − (1 − daily)^(days)`.
+4. With **Splash down at the coast**, a balloon already over the sea stays put; one whose step reaches the sea stops at the first sea point (checked every ~2 km along the step) and doesn't roll for bursts. Splash down isn't stored: it is worked out from the position, the race setting and whether the start point was at sea.
+5. Move to the new position, add it to the trail, then roll for bursts. Daily rates are converted to the tick length: `1 − (1 − daily)^(days)`.
 
 Uncached grid cells are fetched in batches (up to 50 per request), and a failed lookup is remembered for 2 minutes. A lock stops two ticks running at once.
 
@@ -298,7 +304,7 @@ Uncached grid cells are fetched in batches (up to 50 per request), and a failed 
 | --- | --- |
 | `GET /wp-json/lvbr/v1/races` | `{ current, races: [{ id, name, slug, status, status_label, entries_open, launch_at, end_at, launch, entry_limit, places_left }] }` (`entry_limit` and `places_left` are null when there's no limit) |
 | `GET /wp-json/lvbr/v1/leaderboard?race=<id\|slug>&page=&per_page=&search=&mine=&map_url=` | One page of a race's leaderboard as rendered table rows: `{ html, total, page, pages, per_page }`. Used by big races (see Leaderboard paging). `search` matches balloon name, public owner name and team; `mine=1` limits to the logged-in viewer's balloons (send the `wp_rest` nonce) |
-| `GET /wp-json/lvbr/v1/balloons?race=<id\|slug\|current>` | `{ race, theme, launch, updated_at, next_at, balloons: [{ id, rank, name, owner, color, hex, helium, distance, burst, lat, lng, logo, logo_fit, team, trail, from_start, travelled }], teams: [{ id, rank, name, color, balloons, score, leader }], scoring, ranking }`. `distance` is the measure the race ranks by. `teams` is empty and `team` null when the race doesn't use teams. Above 300 balloons (filter `lvbr_map_all_trails_up_to`), `trail` is only sent for the top 25 and for IDs in `trails=1,2,…` (up to 50), and `trails` is `"some"` (else `"all"`). Sends an `ETag` and answers `If-None-Match` with 304 |
+| `GET /wp-json/lvbr/v1/balloons?race=<id\|slug\|current>` | `{ race, theme, launch, updated_at, next_at, balloons: [{ id, rank, name, owner, color, hex, helium, distance, burst, sea, lat, lng, logo, logo_fit, team, trail, from_start, travelled }], teams: [{ id, rank, name, color, balloons, score, leader }], scoring, ranking }`. `distance` is the measure the race ranks by. `sea` is `"over"` (over the sea), `"down"` (splashed down there) or `""` (over land). `teams` is empty and `team` null when the race doesn't use teams. Above 300 balloons (filter `lvbr_map_all_trails_up_to`), `trail` is only sent for the top 25 and for IDs in `trails=1,2,…` (up to 50), and `trails` is `"some"` (else `"all"`). Sends an `ETag` and answers `If-None-Match` with 304 |
 | `GET /wp-json/lvbr/v1/trail?race=<id\|slug>&id=<balloon id>` | `{ id, trail }`: one balloon's trail, for big races where the map loads it on demand |
 
 Emails and order details are never included, and owners are first name + initial. Responses are sent with no-cache headers, including LiteSpeed's.
@@ -381,5 +387,4 @@ wp lvbr demo --balloons=10
 
 How it works and why: [docs/design.md](docs/design.md). Before a real race: [docs/race-day-checklist.md](docs/race-day-checklist.md). Plans, bugs and ideas are tracked in [GitHub Issues](https://github.com/f3zz3h/virtual-balloon-race/issues) (milestones: **Ready for wider use**, **WordPress.org listing**). Not built yet:
 
-- Balloons can drift over sea; there's no land awareness
-- Wind is the 10 m wind speed and direction only (no gusts, rain or altitude bands)
+- Wind has no rain or weather beyond speed, direction and gusts

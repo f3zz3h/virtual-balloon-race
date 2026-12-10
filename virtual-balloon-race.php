@@ -39,6 +39,7 @@ require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-settings.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-name-filter.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-services.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-geo.php';
+require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-land.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-weather.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-cron.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-admin.php';
