@@ -211,6 +211,7 @@ class LVBR_Admin_Races {
 			'end_at'        => LVBR_Races::local_input_to_gmt( $in['end_at'] ),
 			'ranking'       => '' !== $in['ranking'] ? $in['ranking'] : LVBR_Races::FROM_START,
 			'flight_mode'   => $in['flight_mode'],
+			'map_theme'     => $in['map_theme'],
 			'entry_limit'   => $in['entry_limit'],
 			'movement'      => $in['movement'],
 		);
@@ -308,6 +309,7 @@ class LVBR_Admin_Races {
 			'end_at'        => $text( 'end_at' ),
 			'ranking'       => $key( 'ranking' ),
 			'flight_mode'   => $key( 'flight_mode' ),
+			'map_theme'     => LVBR_Map_Themes::clean( $key( 'map_theme' ) ),
 			'team_scoring'  => $key( 'team_scoring' ),
 			'entry_limit'   => isset( $raw['entry_limit'] ) && is_scalar( $raw['entry_limit'] ) ? absint( $raw['entry_limit'] ) : 0,
 			'movement'      => $movement,
@@ -665,6 +667,7 @@ class LVBR_Admin_Races {
 			'end_at'        => $race ? LVBR_Races::gmt_to_local_input( $race->end_at ) : '',
 			'ranking'       => LVBR_Races::ranking( $race ),
 			'flight_mode'   => $race ? (string) $race->flight_mode : '',
+			'map_theme'     => $race ? LVBR_Map_Themes::clean( isset( $race->map_theme ) ? $race->map_theme : '' ) : '',
 			'entry_limit'   => $race && (int) $race->entry_limit ? (string) (int) $race->entry_limit : '',
 		);
 
@@ -759,6 +762,18 @@ class LVBR_Admin_Races {
 								<?php endforeach; ?>
 							</select>
 							<p class="description"><?php esc_html_e( 'Distance from launch is the usual rule: the balloon furthest away in a straight line wins. Custom launch points are measured from their own start. Distance travelled adds up the whole trail, so wandering balloons score more. Team scores use the same measure.', 'lumaha-virtual-balloon-race' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="lvbr_race_map_theme"><?php esc_html_e( 'Map theme', 'lumaha-virtual-balloon-race' ); ?></label></th>
+						<td>
+							<select id="lvbr_race_map_theme" name="lvbr_race[map_theme]">
+								<option value=""><?php esc_html_e( 'None (the usual map)', 'lumaha-virtual-balloon-race' ); ?></option>
+								<?php foreach ( LVBR_Map_Themes::labels() as $value => $label ) : ?>
+									<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $values['map_theme'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<p class="description"><?php esc_html_e( 'A seasonal look for this race’s map. The real map stays underneath, just tinted, and the snow or sparkles are left out for visitors who ask their device for less motion. One map can use another look with the shortcode, e.g. [lvbr_map theme="winter"].', 'lumaha-virtual-balloon-race' ); ?></p>
 						</td>
 					</tr>
 					<tr>

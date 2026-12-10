@@ -436,7 +436,7 @@ class LVBR_Races {
 	/**
 	 * Create or update a race from clean data.
 	 *
-	 * @param array<string, mixed> $data {name, launch_lat, launch_lng, launch_label, sales_open_at, launch_at, end_at} (UTC datetimes).
+	 * @param array<string, mixed> $data {name, launch_lat, launch_lng, launch_label, sales_open_at, launch_at, end_at, map_theme, …} (UTC datetimes).
 	 * @param int                  $id   Existing race ID, or 0 to create.
 	 * @return int|WP_Error Race ID.
 	 */
@@ -486,6 +486,10 @@ class LVBR_Races {
 
 		if ( isset( $data['flight_mode'] ) ) {
 			$row['flight_mode'] = array_key_exists( $data['flight_mode'], LVBR_Flight_Modes::all() ) ? $data['flight_mode'] : '';
+		}
+
+		if ( isset( $data['map_theme'] ) ) {
+			$row['map_theme'] = LVBR_Map_Themes::clean( $data['map_theme'] );
 		}
 
 		if ( isset( $data['ranking'] ) ) {

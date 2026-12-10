@@ -169,6 +169,7 @@ class LVBR_Install {
 			team_scoring varchar(20) NOT NULL DEFAULT '',
 			ranking varchar(20) NOT NULL DEFAULT '',
 			flight_mode varchar(20) NOT NULL DEFAULT '',
+			map_theme varchar(20) NOT NULL DEFAULT '',
 			movement text,
 			launch_email_sent_at datetime DEFAULT NULL,
 			results_email_sent_at datetime DEFAULT NULL,

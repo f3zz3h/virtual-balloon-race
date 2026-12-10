@@ -339,6 +339,7 @@ class LVBR_Map {
 
 		return array(
 			'race'       => LVBR_Races::to_public( $race ),
+			'theme'      => LVBR_Map_Themes::for_race( $race ),
 			'launch'     => $launch,
 			'sponsors'   => $race ? LVBR_Sponsors::hot_air_payload( $race ) : array(),
 			'updated_at' => ! empty( $last['time'] ) ? gmdate( 'c', (int) $last['time'] ) : null,
@@ -376,7 +377,7 @@ class LVBR_Map {
 	}
 
 	/**
-	 * Render [lvbr_map height="520px"].
+	 * Render [lvbr_map height="520px" theme="winter"].
 	 *
 	 * @param array<string, string>|string $atts Shortcode attributes.
 	 * @return string
@@ -388,6 +389,8 @@ class LVBR_Map {
 				'height' => '520px',
 				'list'   => 'yes',
 				'race'   => 'current',
+				// Blank: the race's own theme. "none" or a theme key: this map's look whatever the race chose.
+				'theme'  => '',
 			),
 			$atts,
 			'lvbr_map'
@@ -408,6 +411,7 @@ class LVBR_Map {
 			return current_user_can( 'manage_options' ) ? '<p>' . esc_html__( 'Balloon map: race not found.', 'lumaha-virtual-balloon-race' ) . '</p>' : '';
 		}
 
+		$theme  = 'none' === sanitize_key( (string) $atts['theme'] ) ? 'none' : LVBR_Map_Themes::clean( $atts['theme'] );
 		$mine   = $race && is_user_logged_in() ? array_map( 'intval', wp_list_pluck( LVBR_Balloons::owned_by( get_current_user_id(), (int) $race->id ), 'id' ) ) : array();
 		$config = array(
 			'endpoint' => esc_url_raw( add_query_arg( 'race', $race ? (int) $race->id : 'current', rest_url( self::REST_NS . '/balloons' ) ) ),
@@ -417,6 +421,8 @@ class LVBR_Map {
 			'mine'     => $mine,
 			'initial'  => self::public_payload( $race, $mine ),
 			'trailUrl' => esc_url_raw( add_query_arg( 'race', $race ? (int) $race->id : 'current', rest_url( self::REST_NS . '/trail' ) ) ),
+			// Set by the shortcode: this look always ("none" = plain), whatever theme the race has.
+			'theme'    => $theme,
 			'i18n' => array(
 				'owner'    => __( 'Owner', 'lumaha-virtual-balloon-race' ),
 				'distance'  => __( 'Distance', 'lumaha-virtual-balloon-race' ),
@@ -455,7 +461,8 @@ class LVBR_Map {
 
 		ob_start();
 		?>
-		<div class="lvbr-map<?php echo 'no' === $atts['list'] ? ' lvbr-map--no-list' : ''; ?>" id="<?php echo esc_attr( $id ); ?>" data-lvbr-map data-config="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
+		<?php $look = '' === $theme ? LVBR_Map_Themes::for_race( $race ) : ( 'none' === $theme ? '' : $theme ); ?>
+		<div class="lvbr-map<?php echo 'no' === $atts['list'] ? ' lvbr-map--no-list' : ''; ?><?php echo $look ? ' lvbr-map--theme-' . esc_attr( $look ) : ''; ?>" id="<?php echo esc_attr( $id ); ?>" data-lvbr-map data-config="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
 			<?php $presented = LVBR_Sponsors::presented_by( $race ); ?>
 			<?php if ( $presented ) : ?>
 				<p class="lvbr-map__presented"><strong><?php echo esc_html( $race->name ); ?></strong> <?php echo wp_kses_post( $presented ); ?></p>
