@@ -186,6 +186,15 @@ You can still build your own pages:
 
 On the map, clicking a balloon (or its name in the list or leaderboard) highlights its trail and fades the others. Click the map background to clear the highlight.
 
+#### Embedding the map on another website
+
+For a race site on Wix, Squarespace or a school portal, each race's screen (**Balloon Race → Races → Edit**) has an **Embed the map on another website** box with ready-to-paste `<iframe>` code and a **Copy embed code** button. Paste it into the other site's "embed" or "HTML" block.
+
+- The address is `/balloon-race/embed/<race-slug>/` (or `/?lvbr_embed=<race-slug>` without pretty permalinks). `current` instead of a slug always shows the current race. `?list=no` hides the balloon list; narrow iframes hide it anyway.
+- The page holds only the map, the balloon list and a link back to the race's tracking page. Links open in a new tab, outside the iframe.
+- It's the same for every visitor (nobody is treated as logged in), so page caches can keep it: browsers may cache it for 5 minutes, and the balloons keep moving through the REST API as on the site's own map.
+- Any website may frame it. Limit which with the `lvbr_embed_frame_ancestors` filter, or switch embeds off with `lvbr_embed_enabled`.
+
 #### What entrants see
 
 - **Their own balloon.** Logged-in entrants see their balloons marked **Yours**. The map opens on their best-placed balloon, the leaderboard pins **Your balloons** with each one's position, and both have an **All balloons / My balloons** toggle. A balloon counts as theirs if they bought it while logged in, or if its order belongs to their account (the orders listed under My Account → Orders, including guest orders WooCommerce has linked to the account). Typed-in account or billing emails don't claim balloons, because WooCommerce doesn't verify them; sites that verify emails can turn that back on with the `lvbr_match_balloons_by_email` filter.
@@ -241,6 +250,7 @@ includes/
   class-lvbr-weather.php         Open-Meteo wind, batched by ~11 km grid cell, cached in transients
   class-lvbr-geo.php             Great-circle destination / distance
   class-lvbr-map.php             REST API + [lvbr_map]
+  class-lvbr-embed.php           Embeddable map page (/balloon-race/embed/<race>/) for other websites
   class-lvbr-map-themes.php      Seasonal map themes (winter, summer, Easter)
   class-lvbr-frontend.php        [lvbr_leaderboard], [lvbr_races] + frontend assets
   class-lvbr-pages.php           Tracking page: create on install, Settings → Pages, tracking_url()
@@ -330,6 +340,9 @@ wp lvbr demo --remove                     # remove demo races
 | `lvbr_leaderboard_server_paging_from` | filter | From how many balloons the leaderboard is paged and searched on the server (default 500) |
 | `lvbr_map_theme` | filter | A race's map theme: `''`, `winter`, `summer` or `easter` (args: theme, race) |
 | `lvbr_map_all_trails_up_to` | filter | Up to how many balloons the map gets every trail (default 300); above it, the top 25, the viewer's and the selected balloon's |
+| `lvbr_embed_enabled` | filter | Return false to switch off a race's embeddable map and its embed code box (`$enabled, $race`) |
+| `lvbr_embed_frame_ancestors` | filter | Origins allowed to frame the embed page, e.g. `array( 'https://myschool.example' )` (default `array( '*' )`, any site) (`$origins, $race`) |
+| `lvbr_embed_cache_seconds` | filter | How long browsers and caches may keep the embed page (default 300) |
 | `lvbr_public_owner_name` | filter | Public owner name, after shortening to first name + initial (`$name, $balloon`) |
 | `lvbr_name_filter_default_words` / `lvbr_name_filter_words` | filter | Built-in blocked words, and every blocked word in use (`$words`, same `*` rules as Settings) |
 | `lvbr_name_is_blocked` | filter | Whether a balloon name is refused (`$blocked, $name`) |

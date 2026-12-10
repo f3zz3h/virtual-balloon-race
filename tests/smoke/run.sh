@@ -108,6 +108,9 @@ wp eval-file "$CHECKS" big-leaderboard
 stage "Scenario A: big races send the map lighter data"
 wp eval-file "$CHECKS" light-map
 
+stage "Scenario A: the map embedded on another website"
+wp eval-file "$CHECKS" embed
+
 stage "Scenario A: each race's own movement settings"
 wp eval-file "$CHECKS" race-movement
 

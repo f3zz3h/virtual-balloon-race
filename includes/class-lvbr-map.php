@@ -352,9 +352,9 @@ class LVBR_Map {
 	}
 
 	/**
-	 * Register map assets.
+	 * Register map assets (also called by the embed page, which skips wp_enqueue_scripts).
 	 */
-	public function register_assets() {
+	public static function register_assets() {
 		LVBR_Settings::register_leaflet();
 		self::register_balloon_script();
 

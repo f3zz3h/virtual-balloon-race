@@ -67,6 +67,7 @@ class LVBR_Admin_Races {
 			wp_enqueue_media();
 			wp_enqueue_script( 'lvbr-admin-sponsors', LVBR_PLUGIN_URL . 'assets/js/admin-sponsors.js', array( 'media-editor' ), LVBR_Balloons::asset_version( 'assets/js/admin-sponsors.js' ), true );
 			wp_enqueue_script( 'lvbr-admin-prizes', LVBR_PLUGIN_URL . 'assets/js/admin-prizes.js', array(), LVBR_Balloons::asset_version( 'assets/js/admin-prizes.js' ), true );
+			wp_enqueue_script( 'lvbr-admin-embed', LVBR_PLUGIN_URL . 'assets/js/admin-embed.js', array(), LVBR_Balloons::asset_version( 'assets/js/admin-embed.js' ), true );
 		}
 	}
 
@@ -611,6 +612,37 @@ class LVBR_Admin_Races {
 	}
 
 	/**
+	 * Code to show the live map on another website (Wix, Squarespace, a school portal...).
+	 *
+	 * @param object $race Race.
+	 */
+	private static function render_embed( $race ) {
+		if ( ! LVBR_Embed::enabled( $race ) ) {
+			return;
+		}
+
+		$field = 'lvbr-embed-code-' . (int) $race->id;
+		?>
+		<section class="lvbr-admin-panel lvbr-race-embed">
+			<h2><?php esc_html_e( 'Embed the map on another website', 'lumaha-virtual-balloon-race' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Paste this code into an "embed" or "HTML" block on a site that is not WordPress (Wix, Squarespace, a school portal) to show this race\'s live map. Change height="600" to make it taller or shorter.', 'lumaha-virtual-balloon-race' ); ?></p>
+			<p>
+				<label class="screen-reader-text" for="<?php echo esc_attr( $field ); ?>"><?php esc_html_e( 'Embed code', 'lumaha-virtual-balloon-race' ); ?></label>
+				<textarea id="<?php echo esc_attr( $field ); ?>" class="large-text code" rows="3" readonly><?php echo esc_textarea( LVBR_Embed::iframe_code( $race ) ); ?></textarea>
+			</p>
+			<p>
+				<button type="button" class="button" data-lvbr-copy="<?php echo esc_attr( $field ); ?>" data-lvbr-copied="<?php esc_attr_e( 'Copied', 'lumaha-virtual-balloon-race' ); ?>"><?php esc_html_e( 'Copy embed code', 'lumaha-virtual-balloon-race' ); ?></button>
+				<a class="button-link" href="<?php echo esc_url( LVBR_Embed::url( $race ) ); ?>" target="_blank"><?php esc_html_e( 'Preview', 'lumaha-virtual-balloon-race' ); ?></a>
+			</p>
+			<p class="description">
+				<?php esc_html_e( 'To show the map without the balloon list beside it, use this address in the code instead:', 'lumaha-virtual-balloon-race' ); ?>
+				<code><?php echo esc_html( add_query_arg( 'list', 'no', LVBR_Embed::url( $race ) ) ); ?></code>
+			</p>
+		</section>
+		<?php
+	}
+
+	/**
 	 * Nonced action URL.
 	 *
 	 * @param string $action Action.
@@ -673,6 +705,7 @@ class LVBR_Admin_Races {
 		if ( $race ) {
 			self::render_race_summary( $race );
 			self::render_products( $race );
+			self::render_embed( $race );
 		}
 		?>
 

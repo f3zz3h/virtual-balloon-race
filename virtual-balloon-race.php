@@ -45,6 +45,7 @@ require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-admin.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-admin-races.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-frontend.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-map.php';
+require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-embed.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-map-themes.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-pages.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-woocommerce.php';
@@ -117,6 +118,7 @@ final class LVBR_Plugin {
 		new LVBR_Cron();
 		new LVBR_Frontend();
 		new LVBR_Map();
+		new LVBR_Embed();
 		new LVBR_Pages();
 		new LVBR_Housekeeping();
 		new LVBR_Support();

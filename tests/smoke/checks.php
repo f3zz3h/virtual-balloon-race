@@ -25,6 +25,26 @@ $render = static function ( $callable ) {
 	return (string) ob_get_clean();
 };
 
+// Whether $html has a <$tag> around $inner with all of $attrs (any order: WordPress 7.2's kses sorts attributes).
+$has_tag = static function ( $html, $tag, $inner, $attrs ) {
+	if ( ! preg_match_all( '#<' . $tag . '\s([^>]*)>' . preg_quote( $inner, '#' ) . '</' . $tag . '>#u', $html, $found ) ) {
+		return false;
+	}
+	foreach ( $found[1] as $attr_string ) {
+		$missing = array_filter(
+			$attrs,
+			static function ( $value, $name ) use ( $attr_string ) {
+				return 1 !== preg_match( '#(^|\s)' . preg_quote( $name, '#' ) . '="' . $value . '"#', $attr_string );
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
+		if ( ! $missing ) {
+			return true;
+		}
+	}
+	return false;
+};
+
 // Render the race edit screen for a race (private method, so via reflection).
 $render_race_screen = static function ( $race ) use ( $render ) {
 	$method = new ReflectionMethod( 'LVBR_Admin_Races', 'render_form' );
@@ -979,7 +999,7 @@ switch ( $stage ) {
 		$check( array( '1st place', '2nd place', 'Random draw', 'Furthest Eco-Glide' ) === array_map( array( 'LVBR_Prizes', 'title' ), $prizes ) && $prizes[0]->sponsor && 'Smoke Pub' === $prizes[0]->sponsor->name, 'prizes are saved in order, with their sponsor' );
 
 		$html = do_shortcode( '[lvbr_prizes race="' . $race . '"]' );
-		$check( 4 === substr_count( $html, '<li class="lvbr-prizes__card' ) && 1 === preg_match( '#Donated by <a data-lvbr-sponsor="\d+" data-lvbr-placement="prize" href="https://pub.example" rel="sponsored noopener" target="_blank">Smoke Pub</a>#', $html ), '[lvbr_prizes] shows the prizes, with a sponsored link to the donor' );
+		$check( 4 === substr_count( $html, '<li class="lvbr-prizes__card' ) && 1 === preg_match( '#Donated by <a [^>]*>Smoke Pub</a>#', $html ) && $has_tag( $html, 'a', 'Smoke Pub', array( 'data-lvbr-sponsor' => '\\d+', 'data-lvbr-placement' => 'prize', 'href' => 'https://pub\\.example', 'rel' => 'sponsored noopener', 'target' => '_blank' ) ), '[lvbr_prizes] shows the prizes, with a sponsored link to the donor' );
 		$check( '' === do_shortcode( '[lvbr_prizes race="' . $other . '"]' ), '[lvbr_prizes] shows nothing for a race without prizes' );
 		$check( 0 === strpos( LVBR_Prizes::summary( $race ), '1st place: Sunday lunch for four · 2nd place: Two match tickets' ), 'the "Up for grabs" summary lists the prizes' );
 
@@ -1046,7 +1066,7 @@ switch ( $stage ) {
 		$sorted = $order;
 		sort( $sorted );
 		$check( ! in_array( false, $order, true ) && $order === $sorted && false === strpos( $wall, 'Smoke Hidden' ), 'the sponsor wall lists sponsors by tier, leaving out those not on the wall' );
-		$check( 1 === preg_match( '#<span data-lvbr-sponsor="\d+" data-lvbr-placement="wall">Smoke Café</span>#', $wall ), 'a sponsor without a website is shown without a link' );
+		$check( $has_tag( $wall, 'span', 'Smoke Café', array( 'data-lvbr-sponsor' => '\\d+', 'data-lvbr-placement' => 'wall' ) ), 'a sponsor without a website is shown without a link' );
 
 		$check( 'This race was made possible by Smoke Pub and Smoke FC.' === LVBR_Sponsors::email_line( LVBR_Races::get( $race ) ), 'the email line names the sponsors ticked for emails' );
 		foreach ( array( 'LVBR_Email_Launched', 'LVBR_Email_Results' ) as $class ) {
@@ -1162,7 +1182,7 @@ switch ( $stage ) {
 		$check( array( 'views' => 2, 'clicks' => 1 ) === LVBR_Sponsor_Stats::totals( $stats[ $pub ] ) && array( 'views' => 1, 'clicks' => 1 ) === $stats[ $pub ]['presented_by'] && 1 === $stats[ $fc ]['prize']['views'], 'totals per sponsor and placement add up' );
 
 		$html = do_shortcode( '[lvbr_sponsors race="' . $race . '"]' );
-		$check( false !== strpos( $html, 'data-lvbr-sponsor="' . $pub . '" data-lvbr-placement="wall"' ) && wp_script_is( 'lvbr-sponsor-stats', 'enqueued' ), 'sponsor links carry their placement, and the counting script is loaded' );
+		$check( 1 === preg_match( '#<a\s(?=[^>]*data-lvbr-sponsor="' . $pub . '")(?=[^>]*data-lvbr-placement="wall")#', $html ) && wp_script_is( 'lvbr-sponsor-stats', 'enqueued' ), 'sponsor links carry their placement, and the counting script is loaded' );
 
 		$screen = $render_race_screen( LVBR_Races::get( $race ) );
 		$check( false !== strpos( $screen, 'Shown 2 times · 1 clicks' ) && false !== strpos( $screen, 'action=lvbr_sponsor_stats_csv' ), 'the Sponsors panel shows each sponsor\'s totals and the CSV download' );
@@ -1298,7 +1318,8 @@ switch ( $stage ) {
 		$settings = new LVBR_Settings();
 		$clean    = $settings->sanitize( array_merge( LVBR_Settings::defaults(), array( 'tile_provider' => 'custom', 'tile_url' => 'http://tiles.example.com/{z}/{x}/{y}.png', 'tile_attribution' => 'Tiles <a href="https://example.com" onclick="x()">Example</a><script>alert(1)</script>' ) ) );
 		$check( '' === $clean['tile_url'], 'a custom tile URL must be https' );
-		$check( 'Tiles <a href="https://example.com">Example</a>alert(1)' === $clean['tile_attribution'], 'attribution keeps text and links only' );
+		// WordPress before 7.2 keeps a removed script's text ("alert(1)"); 7.2 may drop it.
+		$check( 0 === strpos( $clean['tile_attribution'], 'Tiles <a href="https://example.com">Example</a>' ) && false === strpos( $clean['tile_attribution'], '<script' ) && false === strpos( $clean['tile_attribution'], 'onclick' ), 'attribution keeps text and links only (' . $clean['tile_attribution'] . ')' );
 		$clean = $settings->sanitize( array_merge( LVBR_Settings::defaults(), array( 'external_services' => 1, 'tile_provider' => 'custom', 'tile_url' => 'https://tiles.example.com/{z}/{x}/{y}.png?key=1', 'tile_attribution' => '© Example' ) ) );
 		$use( $clean );
 		$check( 'custom' === LVBR_Services::tiles()['provider'] && 'https://tiles.example.com/{z}/{x}/{y}.png?key=1' === LVBR_Services::tiles()['url'], 'a custom tile URL is used as given' );
@@ -1496,6 +1517,57 @@ switch ( $stage ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE race_id = %d", $race ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		LVBR_Races::delete( $race );
 		LVBR_Races::delete( $other );
+		break;
+
+	// The map embedded on another website (an <iframe> of /balloon-race/embed/<race>/).
+	case 'embed':
+		global $wp_rewrite;
+
+		$race_id = LVBR_Races::save( array( 'name' => 'Smoke Embed', 'launch_lat' => 51.4885, 'launch_lng' => -2.58, 'launch_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) ) );
+		$race    = LVBR_Races::get( $race_id );
+
+		$check( false !== strpos( LVBR_Embed::url( $race ), '?lvbr_embed=' . $race->slug ), 'plain permalinks: the embed address uses ?lvbr_embed=' );
+
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+		flush_rewrite_rules( false );
+		$rules = (array) get_option( 'rewrite_rules' );
+		$check( isset( $rules['^balloon-race/embed/([^/]+)/?$'] ), 'the embed address has a rewrite rule' );
+		$check( home_url( '/balloon-race/embed/' . $race->slug . '/' ) === LVBR_Embed::url( $race ), 'pretty permalinks: the embed address is /balloon-race/embed/<race>/' );
+		$check( false !== strpos( LVBR_Embed::iframe_code( $race ), '<iframe src="' . esc_url( LVBR_Embed::url( $race ) ) . '"' ), 'the embed code is an iframe of that address' );
+
+		$page_method = new ReflectionMethod( 'LVBR_Embed', 'render_page' );
+		$page_method->setAccessible( true );
+		$embed_page = static function ( $for ) use ( $render, $page_method ) {
+			return $render(
+				static function () use ( $page_method, $for ) {
+					$page_method->invoke( new LVBR_Embed(), $for );
+				}
+			);
+		};
+
+		$html = $embed_page( $race );
+		$check( 0 === strpos( $html, '<!DOCTYPE html>' ) && false !== strpos( $html, 'data-lvbr-map' ) && false !== strpos( $html, 'lvbr-map-js' ) && false !== strpos( $html, 'assets/css/embed.css' ), 'the embed page has the map, its script and its styles' );
+		$check( false !== strpos( $html, '<base target="_blank"' ) && false === strpos( $html, 'lvbr-map--no-list' ), 'links open outside the iframe; the list shows by default' );
+
+		$_GET['list'] = 'no';
+		$check( false !== strpos( $embed_page( $race ), 'lvbr-map--no-list' ), '?list=no hides the balloon list' );
+		unset( $_GET['list'] );
+
+		$check( false !== strpos( $embed_page( null ), 'not available' ), 'an unknown race shows a short message' );
+
+		$screen = $render_race_screen( $race );
+		$check( false !== strpos( $screen, 'Copy embed code' ) && false !== strpos( $screen, esc_textarea( LVBR_Embed::iframe_code( $race ) ) ), 'the race screen has the embed code to copy' );
+
+		$off = static function () {
+			return false;
+		};
+		add_filter( 'lvbr_embed_enabled', $off );
+		$check( false === strpos( $render_race_screen( $race ), 'Copy embed code' ), 'embeds can be switched off with a filter' );
+		remove_filter( 'lvbr_embed_enabled', $off );
+
+		$wp_rewrite->set_permalink_structure( '' );
+		flush_rewrite_rules( false );
+		LVBR_Races::delete( $race_id );
 		break;
 
 	// Updates from GitHub releases, with GitHub's API answered by a fake release.
