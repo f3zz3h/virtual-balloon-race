@@ -1318,7 +1318,8 @@ switch ( $stage ) {
 		$settings = new LVBR_Settings();
 		$clean    = $settings->sanitize( array_merge( LVBR_Settings::defaults(), array( 'tile_provider' => 'custom', 'tile_url' => 'http://tiles.example.com/{z}/{x}/{y}.png', 'tile_attribution' => 'Tiles <a href="https://example.com" onclick="x()">Example</a><script>alert(1)</script>' ) ) );
 		$check( '' === $clean['tile_url'], 'a custom tile URL must be https' );
-		$check( 'Tiles <a href="https://example.com">Example</a>alert(1)' === $clean['tile_attribution'], 'attribution keeps text and links only' );
+		// WordPress before 7.2 keeps a removed script's text ("alert(1)"); 7.2 may drop it.
+		$check( 0 === strpos( $clean['tile_attribution'], 'Tiles <a href="https://example.com">Example</a>' ) && false === strpos( $clean['tile_attribution'], '<script' ) && false === strpos( $clean['tile_attribution'], 'onclick' ), 'attribution keeps text and links only (' . $clean['tile_attribution'] . ')' );
 		$clean = $settings->sanitize( array_merge( LVBR_Settings::defaults(), array( 'external_services' => 1, 'tile_provider' => 'custom', 'tile_url' => 'https://tiles.example.com/{z}/{x}/{y}.png?key=1', 'tile_attribution' => '© Example' ) ) );
 		$use( $clean );
 		$check( 'custom' === LVBR_Services::tiles()['provider'] && 'https://tiles.example.com/{z}/{x}/{y}.png?key=1' === LVBR_Services::tiles()['url'], 'a custom tile URL is used as given' );
