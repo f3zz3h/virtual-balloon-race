@@ -33,6 +33,8 @@ class LVBR_Embed {
 
 	/**
 	 * Pretty URL for the embed page.
+	 *
+	 * @return void
 	 */
 	public static function add_rewrite_rule() {
 		add_rewrite_rule( '^' . self::PATH . '/([^/]+)/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]', 'top' );
@@ -40,6 +42,8 @@ class LVBR_Embed {
 
 	/**
 	 * Sites that had the plugin before the embed page existed need their rewrite rules rebuilt once.
+	 *
+	 * @return void
 	 */
 	public static function maybe_flush_rules() {
 		if ( self::RULES_VERSION === get_option( 'lvbr_embed_rules' ) ) {
@@ -102,6 +106,8 @@ class LVBR_Embed {
 
 	/**
 	 * Serve the embed page instead of the theme.
+	 *
+	 * @return void
 	 */
 	public function maybe_render() {
 		$ref = get_query_var( self::QUERY_VAR );
@@ -171,6 +177,7 @@ class LVBR_Embed {
 	 * The bare page.
 	 *
 	 * @param object|null $race Race, or null for "not found".
+	 * @return void
 	 */
 	private function render_page( $race ) {
 		$map = '';

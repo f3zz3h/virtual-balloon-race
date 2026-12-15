@@ -634,6 +634,7 @@ class LVBR_Admin_Races {
 	 * Code to show the live map on another website (Wix, Squarespace, a school portal...).
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	private static function render_embed( $race ) {
 		if ( ! LVBR_Embed::enabled( $race ) ) {
