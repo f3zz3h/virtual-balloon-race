@@ -37,6 +37,7 @@ Supporters buy an entry in your WooCommerce shop, name their balloon, choose its
 * Refunded, cancelled or failed orders take their balloons out of the race automatically
 * Withdraw or reinstate balloons by hand, mark bursts, advance the race, export a CSV
 * Public names are shown as first name and last initial
+* Embed the live map on a website that isn't WordPress (Wix, Squarespace, a school portal) with copy-and-paste iframe code
 
 The map uses [Leaflet](https://leafletjs.com/) (bundled with the plugin) and OpenStreetMap. Wind comes from [Open-Meteo](https://open-meteo.com/). No API keys are needed; busier or commercial sites can add keys for paid map and weather providers. See **External services** below.
 
@@ -51,6 +52,10 @@ The map uses [Leaflet](https://leafletjs.com/) (bundled with the plugin) and Ope
 For on-time updates on a quiet site, add a real server cron that runs `wp lvbr tick` every few minutes (WordPress only runs scheduled jobs when someone visits).
 
 == Frequently Asked Questions ==
+
+= Can I show the map on a website that isn't WordPress? =
+
+Yes. Each race's screen under **Balloon Race → Races** has an **Embed the map on another website** box: copy the code and paste it into an "embed" or "HTML" block on Wix, Squarespace, a school portal or any other site. The map keeps updating there as it does on your own site.
 
 = Does it need WooCommerce? =
 
@@ -130,6 +135,7 @@ Used by the "search for a place" box when choosing a launch point (in Settings, 
 == Changelog ==
 
 = 2.1.0 =
+* New: embed a race's live map on a website that isn't WordPress, such as Wix, Squarespace or a school portal. Each race's screen has the iframe code to copy; the page it shows is at /balloon-race/embed/<race>/.
 * New: map themes. On its race screen, a race can pick a seasonal look for its map: Winter (frosty map, falling snow and snow-capped balloons), Magical summer (warm, bright map with sparkles and a sun glow) or Easter (pastel map, egg-shaped balloons and drifting eggs). The usual map is only tinted, so places stay readable, and no extra map tiles or services are used. The moving decoration is left out for visitors who ask their device for reduced motion. One map can use a different look with `[lvbr_map theme="winter"]`, or none with `theme="none"`.
 * New: rude balloon names are refused. Names show on the public map and leaderboard, so a name with a blocked word is turned away at add to basket and the buyer is asked to choose another. On by default; under Settings → Balloon names you can turn off the built-in list of common English swear words and slurs, add your own words, and always allow names caught by mistake. The check runs on your site only. Balloons already bought with a blocked word are marked "Name flagged" on the leaderboard screen.
 * Changed: new sites launch from Ashton Court, Bristol by default.
