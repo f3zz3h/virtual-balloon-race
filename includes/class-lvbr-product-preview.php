@@ -23,6 +23,8 @@ class LVBR_Product_Preview {
 	 * On balloon entry product pages, replace the gallery with the preview.
 	 *
 	 * Filter `lvbr_product_preview` returning false keeps the normal product images.
+	 *
+	 * @return void
 	 */
 	public function maybe_replace_gallery() {
 		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
@@ -76,6 +78,8 @@ class LVBR_Product_Preview {
 
 	/**
 	 * Preview markup; product.js draws the balloon and fills in the details.
+	 *
+	 * @return void
 	 */
 	public function render() {
 		?>

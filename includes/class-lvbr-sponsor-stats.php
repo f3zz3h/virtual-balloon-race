@@ -50,6 +50,8 @@ class LVBR_Sponsor_Stats {
 
 	/**
 	 * Register the reporting script (enqueued by LVBR_Sponsors when a placement is shown).
+	 *
+	 * @return void
 	 */
 	public static function register_script() {
 		if ( wp_script_is( 'lvbr-sponsor-stats', 'registered' ) ) {
@@ -71,6 +73,8 @@ class LVBR_Sponsor_Stats {
 
 	/**
 	 * Make sure the reporting script loads on this page.
+	 *
+	 * @return void
 	 */
 	public static function enqueue() {
 		if ( is_admin() || ! self::enabled() ) {
@@ -83,6 +87,8 @@ class LVBR_Sponsor_Stats {
 
 	/**
 	 * POST /lvbr/v1/sponsor-stats { type: view|click, items: ["<sponsor id>:<placement>", …] }.
+	 *
+	 * @return void
 	 */
 	public function register_route() {
 		register_rest_route(
@@ -217,7 +223,7 @@ class LVBR_Sponsor_Stats {
 	/**
 	 * A sponsor's totals across placements.
 	 *
-	 * @param array $by_placement placement => [views, clicks].
+	 * @param array<string, array{views: int, clicks: int}> $by_placement placement => [views, clicks].
 	 * @return array{views: int, clicks: int}
 	 */
 	public static function totals( $by_placement ) {
@@ -231,6 +237,7 @@ class LVBR_Sponsor_Stats {
 	 * Forget a sponsor's counts (when the sponsor is removed).
 	 *
 	 * @param int[] $sponsor_ids Sponsor IDs.
+	 * @return void
 	 */
 	public static function delete_for_sponsors( $sponsor_ids ) {
 		global $wpdb;
@@ -244,6 +251,8 @@ class LVBR_Sponsor_Stats {
 
 	/**
 	 * The race's views and clicks as a CSV download (admin-post, from the Sponsors panel).
+	 *
+	 * @return void
 	 */
 	public function download_csv() {
 		$race_id = isset( $_GET['race'] ) ? absint( $_GET['race'] ) : 0;

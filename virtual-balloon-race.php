@@ -46,6 +46,7 @@ require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-admin.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-admin-races.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-frontend.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-map.php';
+require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-embed.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-map-themes.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-pages.php';
 require_once LVBR_PLUGIN_DIR . 'includes/class-lvbr-woocommerce.php';
@@ -109,6 +110,8 @@ final class LVBR_Plugin {
 
 	/**
 	 * Initialise components once WordPress (and optionally WooCommerce) is ready.
+	 *
+	 * @return void
 	 */
 	public function init() {
 		// Translations load on their own (WordPress 4.6+), from wp-content/languages/plugins.
@@ -118,6 +121,7 @@ final class LVBR_Plugin {
 		new LVBR_Cron();
 		new LVBR_Frontend();
 		new LVBR_Map();
+		new LVBR_Embed();
 		new LVBR_Pages();
 		new LVBR_Housekeeping();
 		new LVBR_Support();
@@ -160,6 +164,8 @@ final class LVBR_Plugin {
 
 	/**
 	 * Admin notice when WooCommerce is missing.
+	 *
+	 * @return void
 	 */
 	public function woocommerce_missing_notice() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;

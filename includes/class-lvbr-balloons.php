@@ -89,7 +89,7 @@ class LVBR_Balloons {
 	 * Decode a stored trail into [[lat, lng], ...].
 	 *
 	 * @param string|null $json Stored JSON.
-	 * @return array
+	 * @return array<int, array{0: float, 1: float}>
 	 */
 	public static function decode_trail( $json ) {
 		$points = json_decode( (string) $json, true );
@@ -111,8 +111,8 @@ class LVBR_Balloons {
 	/**
 	 * Encode a trail, keeping only the most recent points.
 	 *
-	 * @param array    $points [[lat, lng], ...].
-	 * @param int|null $cap    Max points (defaults to the trail length setting).
+	 * @param array<int|string, array<int, float|int|string>> $points [[lat, lng], ...].
+	 * @param int|null                                        $cap    Max points (defaults to the trail length setting).
 	 * @return string
 	 */
 	public static function encode_trail( $points, $cap = null ) {
@@ -134,7 +134,7 @@ class LVBR_Balloons {
 	 *
 	 * @param float $lat Start latitude.
 	 * @param float $lng Start longitude.
-	 * @return array Column => value.
+	 * @return array<string, mixed> Column => value.
 	 */
 	public static function start_columns( $lat, $lng ) {
 		return array(
@@ -322,6 +322,8 @@ class LVBR_Balloons {
 
 	/**
 	 * 1.5.0: work out the straight-line distance from start for existing balloons.
+	 *
+	 * @return void
 	 */
 	public static function backfill_from_start() {
 		global $wpdb;
@@ -355,6 +357,8 @@ class LVBR_Balloons {
 
 	/**
 	 * 1.6.0: balloons that have already flown get their flight time (launch to now, or to the race end).
+	 *
+	 * @return void
 	 */
 	public static function backfill_flight_hours() {
 		global $wpdb;
@@ -449,6 +453,8 @@ class LVBR_Balloons {
 
 	/**
 	 * 1.7.0: link existing balloons to the order line they came from (WooCommerce stores the balloon ID on the line).
+	 *
+	 * @return void
 	 */
 	public static function backfill_order_items() {
 		global $wpdb;

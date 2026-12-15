@@ -26,6 +26,14 @@ next_request() { wp eval 'echo "";' > /dev/null; }
 
 stage() { echo; echo "== $1"; }
 
+# WooCommerce's first activation sets a one-off redirect to its setup wizard. WP-CLI 3 runs
+# `wp plugin` commands in the admin context, so the next one follows that redirect and exits
+# quietly without doing anything. Skip the wizard, as a store owner would.
+activate_woocommerce() {
+	wp plugin activate woocommerce
+	wp transient delete _wc_activation_redirect
+}
+
 stage "Scenario A: plugin first, WooCommerce later"
 fresh_site
 wp plugin activate "$PLUGIN"
@@ -33,7 +41,7 @@ next_request
 wp eval-file "$CHECKS" woo-inactive
 
 stage "Scenario A: activate WooCommerce"
-wp plugin activate woocommerce
+activate_woocommerce
 next_request
 wp eval-file "$CHECKS" fresh-product
 
@@ -108,6 +116,9 @@ wp eval-file "$CHECKS" big-leaderboard
 stage "Scenario A: big races send the map lighter data"
 wp eval-file "$CHECKS" light-map
 
+stage "Scenario A: the map embedded on another website"
+wp eval-file "$CHECKS" embed
+
 stage "Scenario A: each race's own movement settings"
 wp eval-file "$CHECKS" race-movement
 
@@ -119,7 +130,7 @@ wp eval-file "$CHECKS" github-updates
 
 stage "Scenario B: WooCommerce first, then the plugin"
 fresh_site
-wp plugin activate woocommerce
+activate_woocommerce
 wp plugin activate "$PLUGIN"
 next_request
 wp eval-file "$CHECKS" fresh-product

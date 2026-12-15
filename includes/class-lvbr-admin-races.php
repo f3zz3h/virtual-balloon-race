@@ -26,7 +26,7 @@ class LVBR_Admin_Races {
 	/**
 	 * Admin URL for this page.
 	 *
-	 * @param array $args Extra query args.
+	 * @param array<string, mixed> $args Extra query args.
 	 * @return string
 	 */
 	public static function url( $args = array() ) {
@@ -35,6 +35,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Add the Races submenu.
+	 *
+	 * @return void
 	 */
 	public function register_menu() {
 		add_submenu_page(
@@ -51,6 +53,7 @@ class LVBR_Admin_Races {
 	 * Admin CSS everywhere on this page; launch picker on the form.
 	 *
 	 * @param string $hook Admin hook.
+	 * @return void
 	 */
 	public function enqueue_assets( $hook ) {
 		if ( false === strpos( (string) $hook, self::PAGE ) ) {
@@ -67,11 +70,14 @@ class LVBR_Admin_Races {
 			wp_enqueue_media();
 			wp_enqueue_script( 'lvbr-admin-sponsors', LVBR_PLUGIN_URL . 'assets/js/admin-sponsors.js', array( 'media-editor' ), LVBR_Balloons::asset_version( 'assets/js/admin-sponsors.js' ), true );
 			wp_enqueue_script( 'lvbr-admin-prizes', LVBR_PLUGIN_URL . 'assets/js/admin-prizes.js', array(), LVBR_Balloons::asset_version( 'assets/js/admin-prizes.js' ), true );
+			wp_enqueue_script( 'lvbr-admin-embed', LVBR_PLUGIN_URL . 'assets/js/admin-embed.js', array(), LVBR_Balloons::asset_version( 'assets/js/admin-embed.js' ), true );
 		}
 	}
 
 	/**
 	 * Save / delete / launch now / finish now.
+	 *
+	 * @return void
 	 */
 	public function handle_actions() {
 		if ( empty( $_REQUEST['page'] ) || self::PAGE !== sanitize_key( wp_unslash( $_REQUEST['page'] ) ) || empty( $_REQUEST['lvbr_race_action'] ) || ! current_user_can( 'manage_options' ) ) {
@@ -122,8 +128,9 @@ class LVBR_Admin_Races {
 	/**
 	 * Redirect back with a notice key (or an error message).
 	 *
-	 * @param array  $args   Query args.
-	 * @param string $notice Notice key or message.
+	 * @param array<string, mixed> $args   Query args.
+	 * @param string               $notice Notice key or message.
+	 * @return void
 	 */
 	private function redirect( $args, $notice ) {
 		wp_safe_redirect( self::url( array_merge( $args, array( 'lvbr_notice' => rawurlencode( $notice ) ) ) ) );
@@ -133,7 +140,8 @@ class LVBR_Admin_Races {
 	/**
 	 * Movement settings this race can change: blank uses the site setting, shown as the placeholder.
 	 *
-	 * @param array $movement The race's own values (key => value).
+	 * @param array<string, mixed> $movement The race's own values (key => value).
+	 * @return void
 	 */
 	private static function render_movement_panel( $movement ) {
 		$fields = LVBR_Settings::fields();
@@ -184,6 +192,7 @@ class LVBR_Admin_Races {
 	 * Save the add/edit form.
 	 *
 	 * @param int $id Race ID (0 = new).
+	 * @return void
 	 */
 	private function save( $id ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in handle_actions().
@@ -254,7 +263,7 @@ class LVBR_Admin_Races {
 	 * not listed here is dropped, so nothing raw is used or stored after this point.
 	 *
 	 * @param mixed $raw $_POST['lvbr_race'], unslashed and passed through sanitize_text_field().
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private static function sanitize_form( $raw ) {
 		$raw  = is_array( $raw ) ? $raw : array();
@@ -315,6 +324,7 @@ class LVBR_Admin_Races {
 	 * Start a race immediately (closes entries).
 	 *
 	 * @param int $id Race ID.
+	 * @return void
 	 */
 	private function launch_now( $id ) {
 		global $wpdb;
@@ -349,6 +359,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Render list or form.
+	 *
+	 * @return void
 	 */
 	public function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -371,6 +383,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Notices after actions.
+	 *
+	 * @return void
 	 */
 	private function render_notice() {
 		if ( empty( $_GET['lvbr_notice'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -396,6 +410,8 @@ class LVBR_Admin_Races {
 
 	/**
 	 * Race list.
+	 *
+	 * @return void
 	 */
 	private function render_list() {
 		$races = LVBR_Races::all();
@@ -450,6 +466,7 @@ class LVBR_Admin_Races {
 	 * Stage badge.
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	public static function status_pill( $race ) {
 		printf(
@@ -463,6 +480,7 @@ class LVBR_Admin_Races {
 	 * Compact race summary with quick actions (also used on the leaderboard page).
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	public static function render_race_summary( $race ) {
 		$status = LVBR_Races::status( $race );
@@ -519,6 +537,7 @@ class LVBR_Admin_Races {
 	 * Teams and team scoring for a race (only while teams are switched on).
 	 *
 	 * @param object|null $race Race being edited, or null for a new race.
+	 * @return void
 	 */
 	private function render_teams_panel( $race ) {
 		if ( ! LVBR_Teams::enabled() ) {
@@ -575,6 +594,7 @@ class LVBR_Admin_Races {
 	 * Entry products that sell this race, with a button to create one.
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	private static function render_products( $race ) {
 		if ( ! LVBR_Product_Type::available() ) {
@@ -611,6 +631,38 @@ class LVBR_Admin_Races {
 	}
 
 	/**
+	 * Code to show the live map on another website (Wix, Squarespace, a school portal...).
+	 *
+	 * @param object $race Race.
+	 * @return void
+	 */
+	private static function render_embed( $race ) {
+		if ( ! LVBR_Embed::enabled( $race ) ) {
+			return;
+		}
+
+		$field = 'lvbr-embed-code-' . (int) $race->id;
+		?>
+		<section class="lvbr-admin-panel lvbr-race-embed">
+			<h2><?php esc_html_e( 'Embed the map on another website', 'lumaha-virtual-balloon-race' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Paste this code into an "embed" or "HTML" block on a site that is not WordPress (Wix, Squarespace, a school portal) to show this race\'s live map. Change height="600" to make it taller or shorter.', 'lumaha-virtual-balloon-race' ); ?></p>
+			<p>
+				<label class="screen-reader-text" for="<?php echo esc_attr( $field ); ?>"><?php esc_html_e( 'Embed code', 'lumaha-virtual-balloon-race' ); ?></label>
+				<textarea id="<?php echo esc_attr( $field ); ?>" class="large-text code" rows="3" readonly><?php echo esc_textarea( LVBR_Embed::iframe_code( $race ) ); ?></textarea>
+			</p>
+			<p>
+				<button type="button" class="button" data-lvbr-copy="<?php echo esc_attr( $field ); ?>" data-lvbr-copied="<?php esc_attr_e( 'Copied', 'lumaha-virtual-balloon-race' ); ?>"><?php esc_html_e( 'Copy embed code', 'lumaha-virtual-balloon-race' ); ?></button>
+				<a class="button-link" href="<?php echo esc_url( LVBR_Embed::url( $race ) ); ?>" target="_blank"><?php esc_html_e( 'Preview', 'lumaha-virtual-balloon-race' ); ?></a>
+			</p>
+			<p class="description">
+				<?php esc_html_e( 'To show the map without the balloon list beside it, use this address in the code instead:', 'lumaha-virtual-balloon-race' ); ?>
+				<code><?php echo esc_html( add_query_arg( 'list', 'no', LVBR_Embed::url( $race ) ) ); ?></code>
+			</p>
+		</section>
+		<?php
+	}
+
+	/**
 	 * Nonced action URL.
 	 *
 	 * @param string $action Action.
@@ -633,6 +685,7 @@ class LVBR_Admin_Races {
 	 * Add / edit form.
 	 *
 	 * @param object|null $race Race being edited.
+	 * @return void
 	 */
 	private function render_form( $race ) {
 		$id       = $race ? (int) $race->id : 0;
@@ -673,6 +726,7 @@ class LVBR_Admin_Races {
 		if ( $race ) {
 			self::render_race_summary( $race );
 			self::render_products( $race );
+			self::render_embed( $race );
 		}
 		?>
 

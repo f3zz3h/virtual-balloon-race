@@ -39,7 +39,7 @@ class LVBR_Teams {
 	/**
 	 * Scoring methods.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public static function scoring_labels() {
 		return array(
@@ -62,7 +62,7 @@ class LVBR_Teams {
 	 * Clean a list of submitted (already unslashed) teams: `[ { id?, name, color } ]`, empty names dropped.
 	 *
 	 * @param mixed $rows Raw rows.
-	 * @return array[]
+	 * @return array<int, array<string, mixed>>
 	 */
 	public static function clean_rows( $rows ) {
 		$palette = self::palette();
@@ -159,8 +159,8 @@ class LVBR_Teams {
 	/**
 	 * Replace a race's teams with the submitted rows. Teams that still have balloons are kept.
 	 *
-	 * @param int     $race_id Race ID.
-	 * @param array[] $rows    Rows from clean_rows().
+	 * @param int                              $race_id Race ID.
+	 * @param array<int, array<string, mixed>> $rows    Rows from clean_rows().
 	 * @return string[] Names of teams that couldn't be removed.
 	 */
 	public static function save_for_race( $race_id, $rows ) {
@@ -210,6 +210,7 @@ class LVBR_Teams {
 	 * Give a race a copy of the default teams.
 	 *
 	 * @param int $race_id Race ID.
+	 * @return void
 	 */
 	public static function copy_defaults( $race_id ) {
 		self::save_for_race( $race_id, self::clean_rows( (array) LVBR_Settings::get( 'default_teams' ) ) );
@@ -219,6 +220,7 @@ class LVBR_Teams {
 	 * Remove a race's teams (when the race is deleted).
 	 *
 	 * @param int $race_id Race ID.
+	 * @return void
 	 */
 	public static function delete_for_race( $race_id ) {
 		global $wpdb;
@@ -244,7 +246,7 @@ class LVBR_Teams {
 	 * Team standings for a race, best first, scored on the race's ranking distance. Teams without balloons come last.
 	 *
 	 * @param object|null $race Race.
-	 * @return array[] Each: id, rank, name, color, balloons, score, leader (balloon name).
+	 * @return array<int, array<string, mixed>> Each: id, rank, name, color, balloons, score, leader (balloon name).
 	 */
 	public static function standings( $race ) {
 		global $wpdb;
@@ -302,9 +304,10 @@ class LVBR_Teams {
 	/**
 	 * Team editor rows (Settings default list and the race screen).
 	 *
-	 * @param string  $name     Input name prefix, e.g. `lvbr_race[teams]`.
-	 * @param array[] $teams    Rows: name, color, and id on races.
-	 * @param array   $defaults Default teams to offer via "Add default teams" (race screen only).
+	 * @param string                           $name     Input name prefix, e.g. `lvbr_race[teams]`.
+	 * @param array<int, array<string, mixed>> $teams    Rows: name, color, and id on races.
+	 * @param array<int, array<string, mixed>> $defaults Default teams to offer via "Add default teams" (race screen only).
+	 * @return void
 	 */
 	public static function render_editor( $name, $teams, $defaults = array() ) {
 		$row = static function ( $index, $team ) use ( $name ) {

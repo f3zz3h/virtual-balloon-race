@@ -142,6 +142,8 @@ class LVBR_Race_Entries {
 
 	/**
 	 * Forget which products are hidden (races changed during this request).
+	 *
+	 * @return void
 	 */
 	public static function flush_hidden() {
 		self::$hidden = null;
@@ -166,6 +168,7 @@ class LVBR_Race_Entries {
 	 * Other product queries (the plugin's own, WooCommerce's, the admin) are left alone.
 	 *
 	 * @param WP_Query $query The shop's product query.
+	 * @return void
 	 */
 	public function hide_from_query( $query ) {
 		$hidden = self::hidden_product_ids();
@@ -179,6 +182,7 @@ class LVBR_Race_Entries {
 	 * Site search results (the main query of a search page).
 	 *
 	 * @param WP_Query $query Query.
+	 * @return void
 	 */
 	public function hide_from_search( $query ) {
 		if ( ! is_admin() && $query->is_main_query() && $query->is_search() ) {
@@ -189,8 +193,8 @@ class LVBR_Race_Entries {
 	/**
 	 * Query arguments for product listings ([products] shortcode, Query Loop / product collection blocks).
 	 *
-	 * @param array $args WP_Query arguments.
-	 * @return array
+	 * @param array<string, mixed> $args WP_Query arguments.
+	 * @return array<string, mixed>
 	 */
 	public function hide_from_args( $args ) {
 		$types = isset( $args['post_type'] ) ? (array) $args['post_type'] : array();
@@ -209,9 +213,9 @@ class LVBR_Race_Entries {
 	/**
 	 * The products sitemap.
 	 *
-	 * @param array  $args      WP_Query arguments.
-	 * @param string $post_type Post type.
-	 * @return array
+	 * @param array<string, mixed> $args      WP_Query arguments.
+	 * @param string               $post_type Post type.
+	 * @return array<string, mixed>
 	 */
 	public function hide_from_sitemap( $args, $post_type ) {
 		return 'product' === $post_type ? $this->hide_from_args( array_merge( $args, array( 'post_type' => 'product' ) ) ) : $args;
@@ -294,6 +298,8 @@ class LVBR_Race_Entries {
 
 	/**
 	 * Forget cached entry counts (an order or balloon changed during this request).
+	 *
+	 * @return void
 	 */
 	public static function flush_counts() {
 		self::$taken = array();
@@ -333,6 +339,8 @@ class LVBR_Race_Entries {
 
 	/**
 	 * Product data: race dropdown.
+	 *
+	 * @return void
 	 */
 	public function output_product_option() {
 		global $post;
@@ -366,6 +374,7 @@ class LVBR_Race_Entries {
 	 * Save the race dropdown.
 	 *
 	 * @param int $product_id Product ID.
+	 * @return void
 	 */
 	public function save_product_option( $product_id ) {
 		// WooCommerce's product-data nonce (WooCommerce checks it too before this hook runs).
@@ -402,6 +411,8 @@ class LVBR_Race_Entries {
 
 	/**
 	 * Explain why a balloon product can't be bought right now.
+	 *
+	 * @return void
 	 */
 	public function closed_message() {
 		global $product;
@@ -460,6 +471,7 @@ class LVBR_Race_Entries {
 	 * "Only 3 places left!" under the race, when a race with a limit is nearly full.
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	public static function places_left_notice( $race ) {
 		$left = self::places_left( $race );
@@ -489,6 +501,7 @@ class LVBR_Race_Entries {
 	 * Race picker at the top of the balloon box.
 	 *
 	 * @param WC_Product $product Product.
+	 * @return void
 	 */
 	public function output_race_field( $product ) {
 		$races  = self::open_races_for( $product->get_id() );
@@ -608,9 +621,9 @@ class LVBR_Race_Entries {
 	/**
 	 * Store the race on the cart item.
 	 *
-	 * @param array $cart_item_data Cart item data.
-	 * @param int   $product_id     Product ID.
-	 * @return array
+	 * @param array<string, mixed> $cart_item_data Cart item data.
+	 * @param int                  $product_id     Product ID.
+	 * @return array<string, mixed>
 	 */
 	public function add_cart_item_data( $cart_item_data, $product_id ) {
 		if ( empty( $cart_item_data['lvbr_balloon_name'] ) ) {
@@ -629,9 +642,9 @@ class LVBR_Race_Entries {
 	/**
 	 * Show the race on cart lines.
 	 *
-	 * @param array $item_data Rows.
-	 * @param array $cart_item Cart item.
-	 * @return array
+	 * @param array<int, array<string, mixed>> $item_data Rows.
+	 * @param array<string, mixed>             $cart_item Cart item.
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function display_cart_item_data( $item_data, $cart_item ) {
 		$race = ! empty( $cart_item['lvbr_race_id'] ) ? LVBR_Races::get( $cart_item['lvbr_race_id'] ) : null;
@@ -648,6 +661,8 @@ class LVBR_Race_Entries {
 
 	/**
 	 * Drop entries for races that have stopped taking entries (runs on cart and at checkout).
+	 *
+	 * @return void
 	 */
 	public function check_cart_items() {
 		/** @var WC_Cart|null $cart Not set outside the shop front end (e.g. admin, REST, WP-CLI). */
@@ -713,7 +728,8 @@ class LVBR_Race_Entries {
 	 *
 	 * @param WC_Order_Item_Product $item          Order item.
 	 * @param string                $cart_item_key Cart item key.
-	 * @param array                 $values        Cart values.
+	 * @param array<string, mixed>  $values        Cart values.
+	 * @return void
 	 */
 	public function save_order_item_meta( $item, $cart_item_key, $values ) {
 		$race = ! empty( $values['lvbr_race_id'] ) ? LVBR_Races::get( $values['lvbr_race_id'] ) : null;
@@ -729,9 +745,9 @@ class LVBR_Race_Entries {
 	 *
 	 * Older orders without a race fall back to the product's race, then the current race.
 	 *
-	 * @param array                 $row  Balloon row.
+	 * @param array<string, mixed>  $row  Balloon row.
 	 * @param WC_Order_Item_Product $item Order item.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function apply_race( $row, $item ) {
 		$race = LVBR_Races::get( (int) $item->get_meta( '_lvbr_race_id', true ) );

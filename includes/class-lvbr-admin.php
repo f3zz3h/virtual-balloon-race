@@ -25,6 +25,8 @@ class LVBR_Admin {
 
 	/**
 	 * Register the Balloon Race admin page.
+	 *
+	 * @return void
 	 */
 	public function register_admin_menu() {
 		add_menu_page(
@@ -51,6 +53,7 @@ class LVBR_Admin {
 	 * Enqueue admin CSS on the plugin screen.
 	 *
 	 * @param string $hook Current admin hook.
+	 * @return void
 	 */
 	public function enqueue_admin_assets( $hook ) {
 		if ( 'toplevel_page_lvbr-admin' !== $hook ) {
@@ -68,7 +71,7 @@ class LVBR_Admin {
 	/**
 	 * Admin URL for this page.
 	 *
-	 * @param array $args Extra query args.
+	 * @param array<string, mixed> $args Extra query args.
 	 * @return string
 	 */
 	public static function url( $args = array() ) {
@@ -88,6 +91,8 @@ class LVBR_Admin {
 
 	/**
 	 * Handle admin POST actions (advance race, CSV export, burst toggle).
+	 *
+	 * @return void
 	 */
 	public function handle_admin_actions() {
 		if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
@@ -125,6 +130,7 @@ class LVBR_Admin {
 	 * Manual "Advance now" for one flying race: runs the same tick as the scheduler.
 	 *
 	 * @param int $race_id Race ID.
+	 * @return void
 	 */
 	private function advance_race( $race_id ) {
 		$race = LVBR_Races::get( $race_id );
@@ -169,6 +175,7 @@ class LVBR_Admin {
 	 * Toggle burst status for a single balloon.
 	 *
 	 * @param int $balloon_id Balloon ID.
+	 * @return void
 	 */
 	private function toggle_burst( $balloon_id ) {
 		global $wpdb;
@@ -208,6 +215,7 @@ class LVBR_Admin {
 	 * a refunded order's balloon lasts until the order next changes.
 	 *
 	 * @param int $balloon_id Balloon ID.
+	 * @return void
 	 */
 	private function toggle_withdrawn( $balloon_id ) {
 		global $wpdb;
@@ -240,6 +248,7 @@ class LVBR_Admin {
 	 * Stream a CSV export of balloon and donor rows (one race, or all when 0).
 	 *
 	 * @param int $race_id Race ID.
+	 * @return void
 	 */
 	private function export_csv( $race_id ) {
 		global $wpdb;
@@ -295,6 +304,8 @@ class LVBR_Admin {
 
 	/**
 	 * Render the Balloon Race admin page.
+	 *
+	 * @return void
 	 */
 	public function render_admin_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -526,6 +537,7 @@ class LVBR_Admin {
 	 * Schedule and last-update summary for a race.
 	 *
 	 * @param object $race Race.
+	 * @return void
 	 */
 	private function render_schedule_summary( $race ) {
 		$labels  = LVBR_Settings::interval_labels();
@@ -570,6 +582,8 @@ class LVBR_Admin {
 
 	/**
 	 * Flash notices after admin actions.
+	 *
+	 * @return void
 	 */
 	private function render_admin_notices() {
 		if ( empty( $_GET['lvbr_notice'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -610,6 +624,7 @@ class LVBR_Admin {
 	 * @param int    $paged    Current page.
 	 * @param int    $pages    Number of pages.
 	 * @param string $which    'top' or 'bottom'.
+	 * @return void
 	 */
 	private function render_tablenav( $race, $total, $per_page, $paged, $pages, $which ) {
 		$links = paginate_links(

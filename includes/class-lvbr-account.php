@@ -31,8 +31,8 @@ class LVBR_Account {
 	/**
 	 * Register the endpoint with WooCommerce (it adds the rewrite rule).
 	 *
-	 * @param array $vars Query vars.
-	 * @return array
+	 * @param array<string, string> $vars Query vars.
+	 * @return array<string, string>
 	 */
 	public function query_vars( $vars ) {
 		$vars[ self::ENDPOINT ] = self::ENDPOINT;
@@ -42,8 +42,8 @@ class LVBR_Account {
 	/**
 	 * Add "My balloons" after Orders.
 	 *
-	 * @param array $items Menu items.
-	 * @return array
+	 * @param array<string, string> $items Menu items.
+	 * @return array<string, string>
 	 */
 	public function menu_item( $items ) {
 		$out = array();
@@ -73,6 +73,8 @@ class LVBR_Account {
 
 	/**
 	 * Endpoint content.
+	 *
+	 * @return void
 	 */
 	public function render() {
 		wp_enqueue_style( 'lvbr-frontend' );
@@ -160,7 +162,7 @@ class LVBR_Account {
 	 * Track links for an order's balloons.
 	 *
 	 * @param WC_Order|mixed $order Order (hooks can pass anything).
-	 * @return array[] Each `[ name, url ]`; empty when the order has no balloon entries or there's no tracking page.
+	 * @return array<int, array{0: string, 1: string}> Each `[ name, url ]`; empty when the order has no balloon entries or there's no tracking page.
 	 */
 	private static function order_balloon_links( $order ) {
 		if ( ! $order instanceof WC_Order || ! LVBR_Pages::tracking_page_id() ) {
@@ -198,6 +200,7 @@ class LVBR_Account {
 	 * Order received / view order: Track your balloon.
 	 *
 	 * @param WC_Order|mixed $order Order (hooks can pass anything).
+	 * @return void
 	 */
 	public function order_links( $order ) {
 		if ( ! $order instanceof WC_Order || ! LVBR_Pages::tracking_page_id() || ! self::has_entries( $order ) ) {
@@ -230,6 +233,7 @@ class LVBR_Account {
 	 * @param WC_Order $order         Order.
 	 * @param bool     $sent_to_admin Whether the email goes to the shop admin.
 	 * @param bool     $plain_text    Plain-text email.
+	 * @return void
 	 */
 	public function email_links( $order, $sent_to_admin, $plain_text ) {
 		if ( $sent_to_admin ) {
