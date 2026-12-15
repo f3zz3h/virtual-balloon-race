@@ -16,3 +16,4 @@ phpstan.neon.dist
 phpcs.xml.dist
 phpstan-baseline.neon
 /docs
+/tools

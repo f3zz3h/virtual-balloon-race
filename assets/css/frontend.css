@@ -1269,6 +1269,42 @@ a.lvbr-sponsors__card:focus {
 	color: var(--lvbr-muted);
 }
 
+/* Land and sea: a wave after the name of a balloon over the sea, and ripples under one that splashed down. */
+.lvbr-map__sea {
+	margin-left: 0.3rem;
+	color: #1f78c8;
+	font-weight: 700;
+}
+
+.lvbr-map__item.is-selected .lvbr-map__sea {
+	color: #9fd0ff;
+}
+
+.lvbr-map__sea .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.lvbr-balloon.is-splashed::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	bottom: -4px;
+	width: 120%;
+	height: 8px;
+	transform: translateX(-50%);
+	border: 2px solid rgba(31, 120, 200, 0.85);
+	border-radius: 50%;
+	pointer-events: none;
+}
+
 /*
  * Map themes, chosen per race (or with [lvbr_map theme="…"]).
  * The usual map tiles are only tinted, so the real places stay readable; no other tiles are loaded.
