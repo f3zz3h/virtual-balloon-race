@@ -83,6 +83,8 @@ class LVBR_Services {
 
 	/**
 	 * Register the prompt and its handler.
+	 *
+	 * @return void
 	 */
 	public static function init() {
 		add_action( 'admin_notices', array( __CLASS__, 'prompt' ) );
@@ -91,6 +93,8 @@ class LVBR_Services {
 
 	/**
 	 * On the plugin's own screens only, ask once to allow outside services.
+	 *
+	 * @return void
 	 */
 	public static function prompt() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -116,6 +120,8 @@ class LVBR_Services {
 
 	/**
 	 * Turn outside services on from the prompt.
+	 *
+	 * @return void
 	 */
 	public static function allow() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -214,7 +220,7 @@ class LVBR_Services {
 	 * Settings for the maps and place search in the browser (window.lvbrServicesConfig).
 	 * The map key is in it: every browser map key is public, so it should be restricted to the site's domain.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function browser_config() {
 		$tiles  = self::tiles();

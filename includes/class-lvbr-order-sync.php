@@ -35,6 +35,7 @@ class LVBR_Order_Sync {
 	 * Order status changed.
 	 *
 	 * @param int $order_id Order ID.
+	 * @return void
 	 */
 	public function on_status_changed( $order_id ) {
 		self::sync( $order_id );
@@ -44,6 +45,7 @@ class LVBR_Order_Sync {
 	 * A refund was created (whole order or some lines).
 	 *
 	 * @param int $order_id Order ID.
+	 * @return void
 	 */
 	public function on_refund( $order_id ) {
 		self::sync( $order_id );
@@ -54,6 +56,7 @@ class LVBR_Order_Sync {
 	 *
 	 * @param int $refund_id Refund ID.
 	 * @param int $order_id  Order ID.
+	 * @return void
 	 */
 	public function on_refund_deleted( $refund_id, $order_id ) {
 		self::sync( $order_id );

@@ -55,8 +55,8 @@ class LVBR_Email_Results extends LVBR_Email_Race {
 	/**
 	 * How a balloon finished, in words.
 	 *
-	 * @param array  $balloon Balloon from LVBR_Race_Emails::balloons_for().
-	 * @param object $race    Race.
+	 * @param array<string, mixed> $balloon Balloon from LVBR_Race_Emails::balloons_for().
+	 * @param object               $race    Race.
 	 * @return string
 	 */
 	public static function result_text( $balloon, $race ) {

@@ -41,9 +41,7 @@ jobs:
           php-version: '8.3'
           extensions: mysqli
           coverage: none
-          # WP-CLI 3.0 silently skips `wp plugin activate/deactivate` for this plugin once WooCommerce
-          # is active, which breaks the scenarios below. Stay on 2.12 until that is worked out.
-          tools: wp-cli:2.12.0
+          tools: wp-cli
 
       # Latest WordPress and WooCommerce from wordpress.org, so we notice when either breaks the plugin.
       - name: Install WordPress and WooCommerce
